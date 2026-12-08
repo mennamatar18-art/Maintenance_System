@@ -15,13 +15,12 @@ public class WorkLog {
                    int technicianID, double timeSpent,
                    String description) {
 
-        if (timeSpent <= 0) {
-            throw new IllegalArgumentException(
-                "Time spent must be greater than zero."
-            );
+        if (timeSpent <= 0) { //Validation
+            throw new IllegalArgumentException //the user enterd wrong argu -> the method stops
+            ("Time spent must be greater than zero.");
         }
 
-        if (description == null || description.isBlank()) {
+        if (description == null || description.isBlank()) { //discription is mandatory
             throw new IllegalArgumentException(
                 "Work description cannot be empty."
             );
@@ -35,7 +34,6 @@ public class WorkLog {
         this.workDate = LocalDate.now();
     }
 
-    // Getters
 
     public int getWorkLogID() {
         return workLogID;
@@ -61,9 +59,9 @@ public class WorkLog {
         return workDate;
     }
 
-    // Display work log
+//there is no setters cause the worklog represents an operation that already happened 
 
-    public void displayWorkLog() {
+    public void displayWorkLog() { //method to display all info about the worklog through console
 
         System.out.println("Work Log ID: " + workLogID);
         System.out.println("Assignment ID: " + assignmentID);

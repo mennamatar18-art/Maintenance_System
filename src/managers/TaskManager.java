@@ -1,7 +1,6 @@
-
 package managers;
 
-import java.util.ArrayList;
+import java.util.ArrayList; //a data structure stores Objects not Primitive Data Type
 
 import models.TaskAssignment;
 import models.WorkLog;
@@ -9,15 +8,14 @@ import enums.TaskPhase;
 
 public class TaskManager {
 
-    private ArrayList<TaskAssignment> assignments;
+    private ArrayList<TaskAssignment> assignments; //a list to store all assignments 
     private ArrayList<WorkLog> workLogs;
 
-    private int nextAssignmentID;
+    private int nextAssignmentID; //the next ID we use for the next assignment
     private int nextWorkLogID;
 
-    // Constructor
 
-    public TaskManager() {
+    public TaskManager() { //no arg constructor
 
         assignments = new ArrayList<>();
         workLogs = new ArrayList<>();
@@ -26,7 +24,7 @@ public class TaskManager {
         nextWorkLogID = 1;
     }
 
-    // 1. Assign a request to a technician
+// 1. Assign a request to a technician
 
     public TaskAssignment assignTask(
             int requestID,
@@ -59,13 +57,13 @@ public class TaskManager {
             supervisorID
         );
 
-        assignments.add(newTask);
-        nextAssignmentID++;
+        assignments.add(newTask); //add the new assignment to the arraylist
+        nextAssignmentID++; //update the assignment ID
 
         return newTask;
     }
 
-    // 2. Reassign a task to another technician
+// 2. Reassign a task to another technician
 
     public void reassignTask(
             int assignmentID,
@@ -98,7 +96,7 @@ public class TaskManager {
         task.setSupervisorID(supervisorID);
     }
 
-    // 3. Update task status
+// 3. Update task status
 
     public void updateTaskStatus(
             int assignmentID,
@@ -138,7 +136,7 @@ public class TaskManager {
         task.setTaskPhase(newStatus);
     }
 
-    // 4. Search for a task by its ID
+// 4. Search for a task by its ID
 
     public TaskAssignment getTaskByID(int assignmentID) {
 
@@ -158,7 +156,7 @@ public class TaskManager {
         return null;
     }
 
-    // 5. Get all tasks assigned to a technician
+// 5. Get all tasks assigned to a technician
 
     public ArrayList<TaskAssignment> getTasksForTechnician(
             int technicianID) {
@@ -182,7 +180,7 @@ public class TaskManager {
     }
 
 
-    public ArrayList<TaskAssignment> getTasksByStatus(
+    public ArrayList<TaskAssignment> getTasksByStatus( //to show all tasks with the same status
             TaskPhase status) {
 
         if (status == null) {
@@ -204,14 +202,14 @@ public class TaskManager {
     }
 
 
-    // 6. Get all assignments
+// 6. Get all assignments
 
     public ArrayList<TaskAssignment> getAllAssignments() {
 
         return new ArrayList<>(assignments);
     }
 
-    // 7. Add a work log
+// 7. Add a work log
 
     public WorkLog addWorkLog(
             int assignmentID,
@@ -253,7 +251,7 @@ public class TaskManager {
         return log;
     }
 
-    // 8. Get work logs for a specific task
+// 8. Get work logs for a specific task
 
     public ArrayList<WorkLog> getWorkLogsForTask(int assignmentID) {
 
@@ -273,7 +271,7 @@ public class TaskManager {
         return result;
     }
 
-    // 9. Get all work logs
+// 9. Get all work logs
 
     public ArrayList<WorkLog> getAllWorkLogs() {
 

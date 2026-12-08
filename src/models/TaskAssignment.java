@@ -1,11 +1,10 @@
-
 package models;
 
-import java.time.LocalDate;
+import java.time.LocalDate; //year/month/day -> date of assignment
 import enums.TaskPhase;
 
 public class TaskAssignment {
-
+//Encapsulation
     private int assignmentID;
     private int requestID;
     private int technicianID;
@@ -13,6 +12,7 @@ public class TaskAssignment {
     private LocalDate assignmentDate;
     private TaskPhase taskPhase;
 
+//Constructor
     public TaskAssignment(int assignmentID, int requestID,
                           int technicianID, int supervisorID) {
 
@@ -20,12 +20,11 @@ public class TaskAssignment {
         this.requestID = requestID;
         this.technicianID = technicianID;
         this.supervisorID = supervisorID;
-        this.assignmentDate = LocalDate.now();
+        this.assignmentDate = LocalDate.now(); //date of current day
         this.taskPhase = TaskPhase.ASSIGNED;
     }
 
-    // Getters
-
+//getters to read not to edit
     public int getAssignmentID() {
         return assignmentID;
     }
@@ -50,13 +49,12 @@ public class TaskAssignment {
         return taskPhase;
     }
 
-    // Setters
-
+//setters for specific attributes, that can be changed or edited
     public void setTechnicianID(int technicianID) {
         this.technicianID = technicianID;
     }
 
-    public void setTaskPhase(TaskPhase taskPhase) {
+    public void setTaskPhase(TaskPhase taskPhase) { //technicians can update the statuses of their assigned tasks
         this.taskPhase = taskPhase;
     }
 
@@ -64,9 +62,8 @@ public class TaskAssignment {
     this.supervisorID = supervisorID;
     }
 
-    // Display assignment information
 
-    public void displayAssignment() {
+    public void displayAssignment() { //method to display all info about the assignment through console
 
         System.out.println("Assignment ID: " + assignmentID);
         System.out.println("Request ID: " + requestID);
