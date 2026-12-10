@@ -1,6 +1,6 @@
 package gui;
 
-import javax.swing.*;
+import javax.swing.*; //java swing library
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.util.ArrayList;
@@ -10,9 +10,9 @@ import models.TaskAssignment;
 import models.WorkLog;
 import enums.TaskPhase;
 
-public class TaskAssignmentGUI extends JFrame {
+public class TaskAssignmentGUI extends JFrame { //Inheritance
 
-    private final TaskManager manager;
+    private final TaskManager manager; //object to use all methods of TaskManager
 
     // Assignment fields
     private JTextField requestIDField;
@@ -25,7 +25,7 @@ public class TaskAssignmentGUI extends JFrame {
 
     private JTextField statusAssignmentIDField;
     private JTextField statusTechnicianIDField;
-    private JComboBox<TaskPhase> statusBox;
+    private JComboBox<TaskPhase> statusBox; //drop down (in progress-canceld-completed)
 
     private JTextField searchTechnicianField;
 
@@ -47,23 +47,23 @@ public class TaskAssignmentGUI extends JFrame {
         this.manager = manager;
 
         setTitle("Maintenance System");
-        setSize(1050, 700);
-        setMinimumSize(new Dimension(850, 550));
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setLocationRelativeTo(null);
+        setSize(1050, 700); // size of window
+        setMinimumSize(new Dimension(850, 550)); //least size
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE); //x for close
+        setLocationRelativeTo(null); // the window starts at the middle
 
-        setLayout(new BorderLayout());
+        setLayout(new BorderLayout()); //5 layout NORTH CENTER WEST SOUTH EAST
 
         add(createHeader(), BorderLayout.NORTH);
 
-        JTabbedPane tabs = new JTabbedPane();
+        JTabbedPane tabs = new JTabbedPane(); //tabs
 
         tabs.addTab("Task Assignments", createAssignmentsPanel());
         tabs.addTab("Work Logs", createWorkLogsPanel());
 
         add(tabs, BorderLayout.CENTER);
 
-        // Show existing data when the GUI opens
+        // Show existing data when the GUI opens without clicking any buttons
         refreshAssignmentsTable();
         refreshWorkLogsTable();
     }
@@ -120,11 +120,11 @@ public class TaskAssignmentGUI extends JFrame {
                 "Date",
                 "Status"
             },
-            0
+            0 //0 rows
         ) {
-            @Override
+            @Override //Anonymous Class
             public boolean isCellEditable(int row, int column) {
-                return false;
+                return false; //no one can edit the table
             }
         };
 
@@ -135,7 +135,7 @@ public class TaskAssignmentGUI extends JFrame {
         tablePanel.setBorder(
             BorderFactory.createTitledBorder("Task Assignments")
         );
-        tablePanel.add(new JScrollPane(assignmentsTable));
+        tablePanel.add(new JScrollPane(assignmentsTable)); //to scroll if the data is large
 
 
         // Forms
@@ -168,7 +168,7 @@ public class TaskAssignmentGUI extends JFrame {
         assignPanel.add(new JLabel(""));
         assignPanel.add(assignButton);
 
-        assignButton.addActionListener(e -> assignTask());
+        assignButton.addActionListener(e -> assignTask()); //if button clicked do the function assignTask
 
 
         // Reassign Task - Supervisor
@@ -371,7 +371,7 @@ public class TaskAssignmentGUI extends JFrame {
             }
 
             TaskPhase newStatus =
-                (TaskPhase) statusBox.getSelectedItem();
+                (TaskPhase) statusBox.getSelectedItem(); //casting
 
             manager.updateTaskStatus(assignmentID, newStatus);
 
@@ -680,8 +680,8 @@ public class TaskAssignmentGUI extends JFrame {
         JOptionPane.showMessageDialog(
             this,
             message,
-            "Maintenance System",
-            JOptionPane.INFORMATION_MESSAGE
+            "Maintenance System", //title of the succesfull message
+            JOptionPane.INFORMATION_MESSAGE // class from swing
         );
     }
 
@@ -712,7 +712,7 @@ public class TaskAssignmentGUI extends JFrame {
             TaskAssignmentGUI gui =
                 new TaskAssignmentGUI(manager);
 
-            gui.setVisible(true);
+            gui.setVisible(true); //without it the window wont appear
         });
     }
 }
