@@ -1,16 +1,21 @@
+package gui;
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package maintenance;
 
 /**
  *
  * @author IT
  */
 
-
 import javax.swing.*;
+
+import managers.AuthenticationManager;
+import managers.AuthorizationManager;
+import managers.UserManager;
+import models.User;
+
 import java.awt.*;
 
 public class ProfileFrame extends JFrame {
@@ -25,9 +30,9 @@ public class ProfileFrame extends JFrame {
     private JTextField phoneField;
 
     public ProfileFrame(UserManager userManager,
-                        AuthenticationManager authManager,
-                        AuthorizationManager authzManager,
-                        Runnable onBack) {
+            AuthenticationManager authManager,
+            AuthorizationManager authzManager,
+            Runnable onBack) {
 
         this.userManager = userManager;
         this.authManager = authManager;
@@ -44,8 +49,7 @@ public class ProfileFrame extends JFrame {
 
         if (currentUser == null) {
             JOptionPane.showMessageDialog(
-                    this, "Please login first!"
-            );
+                    this, "Please login first!");
             dispose();
             return;
         }
@@ -58,12 +62,11 @@ public class ProfileFrame extends JFrame {
         JPanel profilePanel = new JPanel(new BorderLayout(15, 20));
         profilePanel.setPreferredSize(new Dimension(550, 430));
         profilePanel.setBorder(
-                BorderFactory.createEmptyBorder(30, 35, 30, 35)
-        );
+                BorderFactory.createEmptyBorder(30, 35, 30, 35));
         profilePanel.setBackground(Color.WHITE);
 
         // Title
-        JLabel title = new JLabel("My Profile",SwingConstants.CENTER);
+        JLabel title = new JLabel("My Profile", SwingConstants.CENTER);
 
         title.setFont(new Font("Arial", Font.BOLD, 26));
 
@@ -75,8 +78,7 @@ public class ProfileFrame extends JFrame {
 
         // User ID
         JTextField idField = new JTextField(
-                String.valueOf(currentUser.getUserId())
-        );
+                String.valueOf(currentUser.getUserId()));
         // id not Updated
         idField.setEditable(false);
 
@@ -108,8 +110,7 @@ public class ProfileFrame extends JFrame {
 
         // Buttons Panel
         JPanel buttonsPanel = new JPanel(
-                new FlowLayout(FlowLayout.CENTER, 15, 5)
-        );
+                new FlowLayout(FlowLayout.CENTER, 15, 5));
 
         buttonsPanel.setBackground(Color.WHITE);
 
@@ -153,8 +154,7 @@ public class ProfileFrame extends JFrame {
 
             JOptionPane.showMessageDialog(
                     this,
-                    "Please fill all fields!"
-            );
+                    "Please fill all fields!");
             return;
         }
 
@@ -162,19 +162,16 @@ public class ProfileFrame extends JFrame {
                 authManager,
                 nameField.getText().trim(),
                 emailField.getText().trim(),
-                phoneField.getText().trim()
-        );
+                phoneField.getText().trim());
 
         if (updated) {
             JOptionPane.showMessageDialog(
                     this,
-                    "Profile updated successfully!"
-            );
+                    "Profile updated successfully!");
         } else {
             JOptionPane.showMessageDialog(
                     this,
-                    "Could not update profile!"
-            );
+                    "Could not update profile!");
         }
     }
 
@@ -187,8 +184,6 @@ public class ProfileFrame extends JFrame {
         new LoginFrame(
                 userManager,
                 authManager,
-                authzManager
-        ).setVisible(true);
+                authzManager).setVisible(true);
     }
 }
-

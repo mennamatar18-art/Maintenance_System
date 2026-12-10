@@ -2,7 +2,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package maintenance;
+package gui;
 
 /**
  *
@@ -11,6 +11,16 @@ package maintenance;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
+
+import managers.AuthenticationManager;
+import managers.AuthorizationManager;
+import managers.UserManager;
+import models.Admin;
+import models.Employee;
+import models.Supervisor;
+import models.Technician;
+import models.User;
+
 import java.awt.*;
 
 public class AdminFrame extends JFrame {
@@ -32,8 +42,8 @@ public class AdminFrame extends JFrame {
     private DefaultTableModel tableModel;
 
     public AdminFrame(UserManager userManager,
-                      AuthenticationManager authManager,
-                      AuthorizationManager authzManager) {
+            AuthenticationManager authManager,
+            AuthorizationManager authzManager) {
 
         this.userManager = userManager;
         this.authManager = authManager;
@@ -60,21 +70,18 @@ public class AdminFrame extends JFrame {
         // Content Panel
         JPanel contentPanel = new JPanel();
         contentPanel.setLayout(
-                new BoxLayout(contentPanel, BoxLayout.Y_AXIS)
-        );
+                new BoxLayout(contentPanel, BoxLayout.Y_AXIS));
 
         contentPanel.setPreferredSize(new Dimension(950, 650));
         contentPanel.setBackground(new Color(245, 247, 250));
         contentPanel.setBorder(
-                BorderFactory.createEmptyBorder(15, 15, 15, 15)
-        );
+                BorderFactory.createEmptyBorder(15, 15, 15, 15));
 
         // User Information Panel
         JPanel formPanel = new JPanel(new GridLayout(3, 4, 12, 15));
 
         formPanel.setBorder(
-                BorderFactory.createTitledBorder("User Information")
-        );
+                BorderFactory.createTitledBorder("User Information"));
 
         formPanel.setBackground(Color.WHITE);
         formPanel.setPreferredSize(new Dimension(920, 180));
@@ -88,17 +95,16 @@ public class AdminFrame extends JFrame {
         phoneField = new JTextField();
 
         roleBox = new JComboBox<>(
-                new String[]{
-                    "Employee",
-                    "Technician",
-                    "Supervisor",
-                    "Admin"
-                }
-        );
+                new String[] {
+                        "Employee",
+                        "Technician",
+                        "Supervisor",
+                        "Admin"
+                });
 
         // Field Size
         JTextField[] fields = {
-            idField, nameField, emailField, phoneField
+                idField, nameField, emailField, phoneField
         };
 
         for (JTextField field : fields) {
@@ -132,8 +138,7 @@ public class AdminFrame extends JFrame {
 
         // Buttons Panel
         JPanel buttonsPanel = new JPanel(
-                new FlowLayout(FlowLayout.CENTER, 12, 10)
-        );
+                new FlowLayout(FlowLayout.CENTER, 12, 10));
 
         buttonsPanel.setBackground(new Color(245, 247, 250));
 
@@ -149,8 +154,7 @@ public class AdminFrame extends JFrame {
 
         // Search Panel
         JPanel searchPanel = new JPanel(
-                new FlowLayout(FlowLayout.CENTER, 10, 10)
-        );
+                new FlowLayout(FlowLayout.CENTER, 10, 10));
 
         searchPanel.setBackground(new Color(245, 247, 250));
 
@@ -167,7 +171,7 @@ public class AdminFrame extends JFrame {
 
         // Users Table
         String[] columns = {
-            "ID", "Name", "Email", "Phone", "Role"
+                "ID", "Name", "Email", "Phone", "Role"
         };
 
         tableModel = new DefaultTableModel(columns, 0) {
@@ -187,8 +191,7 @@ public class AdminFrame extends JFrame {
 
         // Bottom Buttons
         JPanel bottomPanel = new JPanel(
-                new FlowLayout(FlowLayout.CENTER, 15, 10)
-        );
+                new FlowLayout(FlowLayout.CENTER, 15, 10));
 
         bottomPanel.setBackground(new Color(245, 247, 250));
 
@@ -241,24 +244,19 @@ public class AdminFrame extends JFrame {
                 int row = userTable.getSelectedRow();
 
                 idField.setText(
-                        tableModel.getValueAt(row, 0).toString()
-                );
+                        tableModel.getValueAt(row, 0).toString());
 
                 nameField.setText(
-                        tableModel.getValueAt(row, 1).toString()
-                );
+                        tableModel.getValueAt(row, 1).toString());
 
                 emailField.setText(
-                        tableModel.getValueAt(row, 2).toString()
-                );
+                        tableModel.getValueAt(row, 2).toString());
 
                 phoneField.setText(
-                        tableModel.getValueAt(row, 3).toString()
-                );
+                        tableModel.getValueAt(row, 3).toString());
 
                 roleBox.setSelectedItem(
-                        tableModel.getValueAt(row, 4).toString()
-                );
+                        tableModel.getValueAt(row, 4).toString());
 
                 // Role cannot be changed while updating
                 roleBox.setEnabled(false);
@@ -277,8 +275,7 @@ public class AdminFrame extends JFrame {
 
             if (id <= 0) {
                 JOptionPane.showMessageDialog(
-                        this, "User ID must be positive!"
-                );
+                        this, "User ID must be positive!");
                 return;
             }
 
@@ -293,8 +290,7 @@ public class AdminFrame extends JFrame {
                     || password.isBlank() || phone.isBlank()) {
 
                 JOptionPane.showMessageDialog(
-                        this, "Please fill all fields!"
-                );
+                        this, "Please fill all fields!");
                 return;
             }
 
@@ -324,21 +320,18 @@ public class AdminFrame extends JFrame {
                 clearFields();
 
                 JOptionPane.showMessageDialog(
-                        this, "User added successfully!"
-                );
+                        this, "User added successfully!");
 
             } else {
 
                 JOptionPane.showMessageDialog(
-                        this, "Could not add user!"
-                );
+                        this, "Could not add user!");
             }
 
         } catch (NumberFormatException ex) {
 
             JOptionPane.showMessageDialog(
-                    this, "User ID must be a number!"
-            );
+                    this, "User ID must be a number!");
         }
     }
 
@@ -351,8 +344,7 @@ public class AdminFrame extends JFrame {
 
             if (id <= 0) {
                 JOptionPane.showMessageDialog(
-                        this, "User ID must be positive!"
-                );
+                        this, "User ID must be positive!");
                 return;
             }
 
@@ -361,8 +353,7 @@ public class AdminFrame extends JFrame {
                     || phoneField.getText().isBlank()) {
 
                 JOptionPane.showMessageDialog(
-                        this, "Please fill all fields!"
-                );
+                        this, "Please fill all fields!");
                 return;
             }
 
@@ -370,8 +361,7 @@ public class AdminFrame extends JFrame {
                     id,
                     nameField.getText().trim(),
                     emailField.getText().trim(),
-                    phoneField.getText().trim()
-            );
+                    phoneField.getText().trim());
 
             if (updated) {
 
@@ -379,21 +369,18 @@ public class AdminFrame extends JFrame {
                 clearFields();
 
                 JOptionPane.showMessageDialog(
-                        this, "User updated successfully!"
-                );
+                        this, "User updated successfully!");
 
             } else {
 
                 JOptionPane.showMessageDialog(
-                        this, "User not found!"
-                );
+                        this, "User not found!");
             }
 
         } catch (NumberFormatException ex) {
 
             JOptionPane.showMessageDialog(
-                    this, "Enter a valid User ID!"
-            );
+                    this, "Enter a valid User ID!");
         }
     }
 
@@ -406,8 +393,7 @@ public class AdminFrame extends JFrame {
 
             if (id <= 0) {
                 JOptionPane.showMessageDialog(
-                        this, "User ID must be positive!"
-                );
+                        this, "User ID must be positive!");
                 return;
             }
 
@@ -415,8 +401,7 @@ public class AdminFrame extends JFrame {
                     this,
                     "Are you sure you want to delete this user?",
                     "Confirm Delete",
-                    JOptionPane.YES_NO_OPTION
-            );
+                    JOptionPane.YES_NO_OPTION);
 
             if (choice == JOptionPane.YES_OPTION) {
 
@@ -428,16 +413,14 @@ public class AdminFrame extends JFrame {
                 } else {
 
                     JOptionPane.showMessageDialog(
-                            this, "User not found!"
-                    );
+                            this, "User not found!");
                 }
             }
 
         } catch (NumberFormatException ex) {
 
             JOptionPane.showMessageDialog(
-                    this, "Enter a valid User ID!"
-            );
+                    this, "Enter a valid User ID!");
         }
     }
 
@@ -450,8 +433,7 @@ public class AdminFrame extends JFrame {
 
             if (id <= 0) {
                 JOptionPane.showMessageDialog(
-                        this, "User ID must be positive!"
-                );
+                        this, "User ID must be positive!");
                 return;
             }
 
@@ -466,15 +448,13 @@ public class AdminFrame extends JFrame {
             } else {
 
                 JOptionPane.showMessageDialog(
-                        this, "User not found!"
-                );
+                        this, "User not found!");
             }
 
         } catch (NumberFormatException ex) {
 
             JOptionPane.showMessageDialog(
-                    this, "Enter a valid User ID!"
-            );
+                    this, "Enter a valid User ID!");
         }
     }
 
@@ -506,12 +486,12 @@ public class AdminFrame extends JFrame {
             role = "Employee";
         }
 
-        tableModel.addRow(new Object[]{
-            user.getUserId(),
-            user.getName(),
-            user.getEmail(),
-            user.getPhone(),
-            role
+        tableModel.addRow(new Object[] {
+                user.getUserId(),
+                user.getName(),
+                user.getEmail(),
+                user.getPhone(),
+                role
         });
     }
 
@@ -541,8 +521,7 @@ public class AdminFrame extends JFrame {
                 userManager,
                 authManager,
                 authzManager,
-                () -> setVisible(true)
-                ).setVisible(true);
+                () -> setVisible(true)).setVisible(true);
     }
 
     // Logout
@@ -554,8 +533,6 @@ public class AdminFrame extends JFrame {
         new LoginFrame(
                 userManager,
                 authManager,
-                authzManager
-        ).setVisible(true);
+                authzManager).setVisible(true);
     }
 }
-

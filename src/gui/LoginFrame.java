@@ -1,16 +1,21 @@
+package gui;
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package maintenance;
 
 /**
  *
  * @author IT
  */
 
-
 import javax.swing.*;
+
+import managers.AuthenticationManager;
+import managers.AuthorizationManager;
+import managers.UserManager;
+import models.User;
+
 import java.awt.*;
 
 public class LoginFrame extends JFrame {
@@ -23,8 +28,8 @@ public class LoginFrame extends JFrame {
     private JPasswordField passwordField;
 
     public LoginFrame(UserManager userManager,
-                      AuthenticationManager authManager,
-                      AuthorizationManager authzManager) {
+            AuthenticationManager authManager,
+            AuthorizationManager authzManager) {
 
         this.userManager = userManager;
         this.authManager = authManager;
@@ -45,8 +50,7 @@ public class LoginFrame extends JFrame {
         formPanel.setPreferredSize(new Dimension(450, 350));
 
         formPanel.setBorder(
-                BorderFactory.createEmptyBorder(25, 35, 25, 35)
-        );
+                BorderFactory.createEmptyBorder(25, 35, 25, 35));
 
         formPanel.setBackground(Color.WHITE);
 
@@ -93,21 +97,20 @@ public class LoginFrame extends JFrame {
 
             int userId = Integer.parseInt(idField.getText());
 
-            String password =
-                    new String(passwordField.getPassword());
+            String password = new String(passwordField.getPassword());
 
             boolean success = authManager.login(userId, password);
 
             if (!success) {
 
-                JOptionPane.showMessageDialog( this,"Invalid ID or Password!");
+                JOptionPane.showMessageDialog(this, "Invalid ID or Password!");
 
                 return;
             }
 
             User currentUser = authManager.getLoggedInUser();
 
-            JOptionPane.showMessageDialog(this,"Welcome " + currentUser.getName());
+            JOptionPane.showMessageDialog(this, "Welcome " + currentUser.getName());
 
             dispose();
 
@@ -116,21 +119,19 @@ public class LoginFrame extends JFrame {
                 new AdminFrame(
                         userManager,
                         authManager,
-                        authzManager
-                ).setVisible(true);
+                        authzManager).setVisible(true);
 
             } else {
 
-                new ProfileFrame(userManager, 
+                new ProfileFrame(userManager,
                         authManager,
-                        authzManager, 
+                        authzManager,
                         null).setVisible(true);
             }
 
         } catch (NumberFormatException ex) {
 
-            JOptionPane.showMessageDialog( this,"Please enter a valid User ID!");
+            JOptionPane.showMessageDialog(this, "Please enter a valid User ID!");
         }
     }
 }
-
