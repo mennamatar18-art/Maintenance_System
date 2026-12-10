@@ -2,7 +2,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package maintenance;
+package models;
 
 /**
  *
@@ -15,4 +15,3 @@ public class Employee extends User {
         super(userId, name, email, password, phone);
     }
 }
-
