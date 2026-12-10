@@ -2,15 +2,16 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package maintenance;
+package managers;
 
 /**
  *
  * @author IT
  */
 
-
 import java.util.ArrayList;
+
+import models.User;
 
 public class UserManager {
 
@@ -118,8 +119,7 @@ public class UserManager {
         System.out.println("Profile updated successfully!");
         return true;
     }
-    
-    
+
     // Get All Users
     public ArrayList<User> getAllUsers() {
         return new ArrayList<>(users);

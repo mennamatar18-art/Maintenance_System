@@ -2,13 +2,14 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package maintenance;
+package managers;
+
+import models.User;
 
 /**
  *
  * @author IT
  */
-
 
 public class AuthenticationManager {
 
@@ -76,5 +77,3 @@ public class AuthenticationManager {
         return true;
     }
 }
-
-
