@@ -128,7 +128,7 @@ public class ProfileFrame extends JFrame {
 
             backButton.addActionListener(e -> {
                 dispose();
-                onBack.run();
+                this.onBack.run();
             });
         }
 

@@ -10,7 +10,7 @@ import models.TaskAssignment;
 import models.WorkLog;
 import enums.TaskPhase;
 
-public class TaskAssignmentGUI extends JFrame { //Inheritance
+public class TaskAssignmentGUI extends JPanel { //Inheritance
 
     private final TaskManager manager; //object to use all methods of TaskManager
 
@@ -25,7 +25,7 @@ public class TaskAssignmentGUI extends JFrame { //Inheritance
 
     private JTextField statusAssignmentIDField;
     private JTextField statusTechnicianIDField;
-    private JComboBox<TaskPhase> statusBox; //drop down (in progress-canceld-completed)
+    private JComboBox<TaskPhase> statusBox; //drop down (in progress-canceled-completed)
 
     private JTextField searchTechnicianField;
 
@@ -45,16 +45,7 @@ public class TaskAssignmentGUI extends JFrame { //Inheritance
     public TaskAssignmentGUI(TaskManager manager) {
 
         this.manager = manager;
-
-        setTitle("Maintenance System");
-        setSize(1050, 700); // size of window
-        setMinimumSize(new Dimension(850, 550)); //least size
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE); //x for close
-        setLocationRelativeTo(null); // the window starts at the middle
-
         setLayout(new BorderLayout()); //5 layout NORTH CENTER WEST SOUTH EAST
-
-        add(createHeader(), BorderLayout.NORTH);
 
         JTabbedPane tabs = new JTabbedPane(); //tabs
 
@@ -67,38 +58,6 @@ public class TaskAssignmentGUI extends JFrame { //Inheritance
         refreshAssignmentsTable();
         refreshWorkLogsTable();
     }
-
-
-    // Header
-    private JPanel createHeader() {
-
-        JPanel panel = new JPanel(new BorderLayout());
-        panel.setBackground(new Color(36, 54, 75));
-        panel.setBorder(
-            BorderFactory.createEmptyBorder(18, 25, 18, 25)
-        );
-
-        JLabel title = new JLabel("Maintenance System");
-
-        title.setFont(new Font("Arial", Font.BOLD, 25));
-        title.setForeground(Color.WHITE);
-
-        JLabel subtitle = new JLabel("Task Assignment & Work Log");
-
-        subtitle.setFont(new Font("Arial", Font.PLAIN, 13));
-        subtitle.setForeground(new Color(220, 225, 235));
-
-        JPanel labels = new JPanel(new GridLayout(2, 1, 0, 5));
-        labels.setOpaque(false);
-
-        labels.add(title);
-        labels.add(subtitle);
-
-        panel.add(labels, BorderLayout.WEST);
-
-        return panel;
-    }
-
 
     // Assignments Tab
     private JPanel createAssignmentsPanel() {
@@ -699,20 +658,5 @@ public class TaskAssignmentGUI extends JFrame { //Inheritance
             "Error",
             JOptionPane.ERROR_MESSAGE
         );
-    }
-
-
-    // Main Method
-    public static void main(String[] args) {
-
-        SwingUtilities.invokeLater(() -> {
-
-            TaskManager manager = new TaskManager();
-
-            TaskAssignmentGUI gui =
-                new TaskAssignmentGUI(manager);
-
-            gui.setVisible(true); //without it the window wont appear
-        });
     }
 }
