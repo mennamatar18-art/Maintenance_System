@@ -239,9 +239,8 @@ public class TaskAssignmentGUI extends JPanel { //Inheritance
 
         try {
 
-            int requestID = Integer.parseInt(
-                requestIDField.getText().trim()
-            );
+            // Request ID is String in TaskManager
+            String requestID = requestIDField.getText().trim();
 
             int technicianID = Integer.parseInt(
                 technicianIDField.getText().trim()
@@ -322,6 +321,13 @@ public class TaskAssignmentGUI extends JPanel { //Inheritance
             );
 
             TaskAssignment task = manager.getTaskByID(assignmentID);
+
+            // Check if assignment exists before accessing its data
+            if (task == null) {
+                throw new IllegalArgumentException(
+                    "Assignment not found."
+                );
+            }
 
             if (task.getTechnicianID() != technicianID) {
                 throw new IllegalArgumentException(
@@ -651,6 +657,11 @@ public class TaskAssignmentGUI extends JPanel { //Inheritance
         if (message == null || message.isBlank()) {
             message = "An unexpected error occurred.";
         }
+
+        // Handle empty or invalid numeric input
+        if (message.startsWith("For input string:")) {
+            message = "Please fill in all required fields correctly.";
+         }
 
         JOptionPane.showMessageDialog(
             this,

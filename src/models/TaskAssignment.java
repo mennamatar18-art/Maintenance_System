@@ -6,14 +6,14 @@ import enums.TaskPhase;
 public class TaskAssignment {
 //Encapsulation
     private int assignmentID;
-    private int requestID;
+    private String requestID;
     private int technicianID;
     private int supervisorID;
     private LocalDate assignmentDate;
     private TaskPhase taskPhase;
 
 //Constructor
-    public TaskAssignment(int assignmentID, int requestID,
+    public TaskAssignment(int assignmentID, String requestID,
                           int technicianID, int supervisorID) {
 
         this.assignmentID = assignmentID;
@@ -24,12 +24,28 @@ public class TaskAssignment {
         this.taskPhase = TaskPhase.ASSIGNED;
     }
 
+    public TaskAssignment(
+            int assignmentID,
+            String requestID,
+            int technicianID,
+            int supervisorID,
+            LocalDate assignmentDate,
+            TaskPhase taskPhase) {
+
+        this.assignmentID = assignmentID;
+        this.requestID = requestID;
+        this.technicianID = technicianID;
+        this.supervisorID = supervisorID;
+        this.assignmentDate = assignmentDate;
+        this.taskPhase = taskPhase;
+    }
+
 //getters to read not to edit
     public int getAssignmentID() {
         return assignmentID;
     }
 
-    public int getRequestID() {
+    public String getRequestID() {
         return requestID;
     }
 

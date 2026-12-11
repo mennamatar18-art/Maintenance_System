@@ -5,6 +5,16 @@ import java.util.ArrayList; //a data structure stores Objects not Primitive Data
 import models.TaskAssignment;
 import models.WorkLog;
 import enums.TaskPhase;
+import models.MaintenanceRequest;
+import models.User;
+import models.Technician;
+import models.Supervisor;
+import java.time.LocalDate;
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+import java.util.List;
+
+import utils.FileManager;
 
 public class TaskManager {
 
@@ -13,6 +23,12 @@ public class TaskManager {
 
     private int nextAssignmentID; //the next ID we use for the next assignment
     private int nextWorkLogID;
+    private RequestManager requestManager;
+    private UserManager userManager;
+    private AuthenticationManager authenticationManager;
+    private AuthorizationManager authorizationManager;
+    private static final String TASKS_FILE = "data/tasks.txt";
+    private static final String WORK_LOGS_FILE = "data/work_logs.txt";
 
 
     public TaskManager() { //no arg constructor
@@ -22,25 +38,178 @@ public class TaskManager {
 
         nextAssignmentID = 1;
         nextWorkLogID = 1;
+        
+        loadData();
+    }
+
+    public TaskManager(RequestManager requestManager) {
+
+        this();
+
+        this.requestManager = requestManager;
+    }
+
+    public TaskManager(
+            RequestManager requestManager,
+            UserManager userManager,
+            AuthenticationManager authenticationManager,
+            AuthorizationManager authorizationManager) {
+
+        this();
+
+        this.requestManager = requestManager;
+        this.userManager = userManager;
+        this.authenticationManager = authenticationManager;
+        this.authorizationManager = authorizationManager;
+    }
+
+    private void loadData() {
+
+    // Load Task Assignments
+        List<String> taskLines = FileManager.loadList(TASKS_FILE);
+
+        for (String line : taskLines) {
+
+            try {
+                String[] data = line.split("\\|", -1);
+
+                if (data.length != 6) {
+                    continue;
+                }
+
+                int assignmentID = Integer.parseInt(data[0]);
+                String requestID = data[1];
+                int technicianID = Integer.parseInt(data[2]);
+                int supervisorID = Integer.parseInt(data[3]);
+                LocalDate assignmentDate = LocalDate.parse(data[4]);
+                TaskPhase phase = TaskPhase.valueOf(data[5]);
+
+                TaskAssignment task = new TaskAssignment(
+                    assignmentID,
+                    requestID,
+                    technicianID,
+                    supervisorID,
+                    assignmentDate,
+                    phase
+                );
+
+                assignments.add(task);
+
+                if (assignmentID >= nextAssignmentID) {
+                    nextAssignmentID = assignmentID + 1;
+                }
+
+            } catch (RuntimeException e) {
+                System.out.println("Invalid task data: " + line);
+            }
+        }
+
+          // Load Work Logs
+        List<String> logLines = FileManager.loadList(WORK_LOGS_FILE);
+
+        for (String line : logLines) {
+
+            try {
+                String[] data = line.split("\\|", -1);
+
+                if (data.length != 6) {
+                    continue;
+                }
+
+                int workLogID = Integer.parseInt(data[0]);
+                int assignmentID = Integer.parseInt(data[1]);
+                int technicianID = Integer.parseInt(data[2]);
+                double timeSpent = Double.parseDouble(data[3]);
+
+                String description = new String(
+                    Base64.getDecoder().decode(data[4]),
+                    StandardCharsets.UTF_8
+                );
+
+                LocalDate workDate = LocalDate.parse(data[5]);
+
+                WorkLog log = new WorkLog(
+                    workLogID,
+                    assignmentID,
+                    technicianID,
+                    timeSpent,
+                    description,
+                    workDate
+                );
+
+                workLogs.add(log);
+
+                if (workLogID >= nextWorkLogID) {
+                    nextWorkLogID = workLogID + 1;
+                }
+
+            } catch (RuntimeException e) {
+                System.out.println("Invalid work log data: " + line);
+            }
+        }
+    }
+
+    private void saveAssignments() {
+
+        ArrayList<String> lines = new ArrayList<>();
+
+        for (TaskAssignment task : assignments) {
+
+            lines.add(
+                task.getAssignmentID() + "|" +
+                task.getRequestID() + "|" +
+                task.getTechnicianID() + "|" +
+                task.getSupervisorID() + "|" +
+                task.getAssignmentDate() + "|" +
+                task.getTaskPhase()
+            );
+        }
+
+        FileManager.saveList(TASKS_FILE, lines);
+    }
+
+    private void saveWorkLogs() {
+
+        ArrayList<String> lines = new ArrayList<>();
+
+        for (WorkLog log : workLogs) {
+
+            String encodedDescription = Base64.getEncoder()
+                .encodeToString(
+                    log.getDescription().getBytes(StandardCharsets.UTF_8)
+                );
+
+            lines.add(
+                log.getWorkLogID() + "|" +
+                log.getAssignmentID() + "|" +
+                log.getTechnicianID() + "|" +
+                log.getTimeSpent() + "|" +
+                encodedDescription + "|" +
+                log.getWorkDate()
+            );
+        }
+
+        FileManager.saveList(WORK_LOGS_FILE, lines);
     }
 
 // 1. Assign a request to a technician
 
     public TaskAssignment assignTask(
-            int requestID,
+            String requestID,
             int technicianID,
             int supervisorID) {
 
-        if (requestID <= 0 || technicianID <= 0 ||
-                supervisorID <= 0) {
+        if (requestID == null || requestID.isBlank() ||
+                technicianID <= 0 || supervisorID <= 0) {
+
             throw new IllegalArgumentException(
-                "IDs must be positive."
+                "Invalid IDs."
             );
         }
 
         for (TaskAssignment task : assignments) {
 
-            if (task.getRequestID() == requestID &&
+            if (task.getRequestID().equals(requestID) &&
                     task.getTaskPhase() != TaskPhase.COMPLETED &&
                     task.getTaskPhase() != TaskPhase.CANCELED) {
 
@@ -49,6 +218,30 @@ public class TaskManager {
                 );
             }
         }
+
+        validateSupervisor(supervisorID);
+
+        validateTechnician(technicianID);
+
+        if (requestManager == null) {
+            throw new IllegalStateException(
+                "RequestManager is not initialized."
+            );
+        }
+
+        MaintenanceRequest request =
+                requestManager.getRequest(requestID);
+
+        if (!request.getStatus().equals(MaintenanceRequest.PENDING)) {
+            throw new IllegalStateException(
+                "Only pending requests can be assigned."
+            );
+        }
+
+        requestManager.updateStatus(
+            requestID,
+            MaintenanceRequest.ASSIGNED
+        );
 
         TaskAssignment newTask = new TaskAssignment(
             nextAssignmentID,
@@ -59,8 +252,29 @@ public class TaskManager {
 
         assignments.add(newTask); //add the new assignment to the arraylist
         nextAssignmentID++; //update the assignment ID
+        saveAssignments();
 
         return newTask;
+    }
+
+    public void cancelAssignmentForRequest(String requestID) {
+
+        if (requestID == null || requestID.isBlank()) {
+            throw new IllegalArgumentException(
+                "Invalid request ID."
+            );
+        }
+
+        for (TaskAssignment task : assignments) {
+
+            if (task.getRequestID().equals(requestID)
+                    && task.getTaskPhase() == TaskPhase.ASSIGNED) {
+
+                task.setTaskPhase(TaskPhase.CANCELED);
+                saveAssignments();
+                return;
+            }
+        }
     }
 
 // 2. Reassign a task to another technician
@@ -75,6 +289,9 @@ public class TaskManager {
                 "IDs must be positive."
             );
         }
+
+        validateSupervisor(supervisorID);
+        validateTechnician(newTechnicianID);
 
         TaskAssignment task = getTaskByID(assignmentID);
 
@@ -94,6 +311,7 @@ public class TaskManager {
 
         task.setTechnicianID(newTechnicianID);
         task.setSupervisorID(supervisorID);
+        saveAssignments();
     }
 
 // 3. Update task status
@@ -109,7 +327,7 @@ public class TaskManager {
                 "Assignment not found."
             );
         }
-
+        validateAssignedTechnician(task);
         if (newStatus == null) {
             throw new IllegalArgumentException(
                 "Status cannot be null."
@@ -133,7 +351,24 @@ public class TaskManager {
             );
         }
 
+       if (requestManager == null) {
+            throw new IllegalStateException(
+                "RequestManager is not initialized."
+            );
+        }
+
+// Make sure the request exists before changing anything
+        requestManager.getRequest(task.getRequestID());
+
+// Update the request status first
+        requestManager.updateStatus(
+            task.getRequestID(),
+            getRequestStatus(newStatus)
+        );
+
+// Update the task status after successful request update
         task.setTaskPhase(newStatus);
+        saveAssignments();
     }
 
 // 4. Search for a task by its ID
@@ -224,7 +459,7 @@ public class TaskManager {
                 "Assignment not found."
             );
         }
-
+        validateAssignedTechnician(task);
         if (task.getTechnicianID() != technicianID) {
             throw new IllegalArgumentException(
                 "This technician is not assigned to this task."
@@ -247,7 +482,7 @@ public class TaskManager {
 
         workLogs.add(log);
         nextWorkLogID++;
-
+        saveWorkLogs();
         return log;
     }
 
@@ -319,6 +554,106 @@ public class TaskManager {
         }
 
         return result;
+    }
+
+    private User getLoggedInUser() {
+
+        if (authenticationManager == null) {
+            throw new IllegalStateException(
+                "AuthenticationManager is not initialized."
+            );
+        }
+
+        User user = authenticationManager.getLoggedInUser();
+
+        if (user == null) {
+            throw new IllegalStateException(
+                "Please login first."
+            );
+        }
+
+        return user;
+    }
+
+    private void validateSupervisor(int supervisorID) {
+
+        if (authorizationManager == null) {
+            throw new IllegalStateException(
+                "AuthorizationManager is not initialized."
+            );
+        }
+
+        User user = getLoggedInUser();
+
+        if (!authorizationManager.canAssignTasks(user)
+                || !(user instanceof Supervisor)
+                || user.getUserId() != supervisorID) {
+
+            throw new IllegalStateException(
+                "Only the logged-in supervisor can assign tasks."
+            );
+        }
+    }
+
+    private void validateTechnician(int technicianID) {
+
+        if (userManager == null) {
+            throw new IllegalStateException(
+                "UserManager is not initialized."
+            );
+        }
+
+        User technician = userManager.searchUser(technicianID);
+
+        if (!(technician instanceof Technician)) {
+
+            throw new IllegalArgumentException(
+                "Invalid technician ID."
+            );
+        }
+    }
+
+    private void validateAssignedTechnician(TaskAssignment task) {
+
+        if (authorizationManager == null) {
+            throw new IllegalStateException(
+                "AuthorizationManager is not initialized."
+            );
+        }
+
+        User user = getLoggedInUser();
+
+        if (!authorizationManager.canUpdateTaskStatus(user)
+                || !(user instanceof Technician)
+                || user.getUserId() != task.getTechnicianID()) {
+
+            throw new IllegalStateException(
+                "You are not authorized to update this task."
+            );
+        }
+    }
+
+    private String getRequestStatus(TaskPhase phase) {
+
+        if (phase == TaskPhase.ASSIGNED) {
+            return MaintenanceRequest.ASSIGNED;
+        }
+
+        if (phase == TaskPhase.IN_PROGRESS) {
+            return MaintenanceRequest.IN_PROGRESS;
+        }
+
+        if (phase == TaskPhase.COMPLETED) {
+            return MaintenanceRequest.COMPLETED;
+        }
+
+        if (phase == TaskPhase.CANCELED) {
+            return MaintenanceRequest.CANCELED;
+        }
+
+        throw new IllegalArgumentException(
+            "Invalid task phase."
+        );
     }
 
 

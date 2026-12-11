@@ -34,6 +34,20 @@ public class WorkLog {
         this.workDate = LocalDate.now();
     }
 
+    public WorkLog(
+            int workLogID,
+            int assignmentID,
+            int technicianID,
+            double timeSpent,
+            String description,
+            LocalDate workDate) {
+
+        this(workLogID, assignmentID, technicianID,
+            timeSpent, description);
+
+        this.workDate = workDate;
+    }
+
 
     public int getWorkLogID() {
         return workLogID;
