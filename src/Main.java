@@ -12,15 +12,14 @@ import models.Technician;
 import models.RequestType;
 
 import java.util.ArrayList;
-import java.util.ArrayList;
 import java.util.List;
 
 public class Main {
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
-           UserManager userManager = new UserManager();
+            UserManager userManager = new UserManager();
 
-           AuthenticationManager authManager =
+            AuthenticationManager authManager =
                     new AuthenticationManager(userManager);
 
             AuthorizationManager authzManager =
@@ -30,6 +29,10 @@ public class Main {
                     new RequestManager();
 
             List<RequestType> requestTypes = new ArrayList<>();
+
+            requestTypes.add(new RequestType(1, "Electrical"));
+            requestTypes.add(new RequestType(2, "Plumbing"));
+            requestTypes.add(new RequestType(3, "Computer Maintenance"));
 
             TaskManager taskManager = new TaskManager(
                     requestManager,
