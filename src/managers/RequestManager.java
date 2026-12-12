@@ -9,6 +9,9 @@ import java.util.List;
 import models.RequestHistoryEntry;
 import utils.RequestHistoryFileManager;
 import java.io.IOException;
+import utils.FileManager;
+import java.time.LocalDate;
+import java.util.Base64;
 //END =====
 
 public class RequestManager {
@@ -18,6 +21,10 @@ public class RequestManager {
      // Creates a manager responsible for storing and retrieving request history.
     private RequestHistoryFileManager historyFileManager =
         new RequestHistoryFileManager();
+    // Loads previously saved requests when the manager is created.
+    public RequestManager() {
+        loadRequests();
+    }
     // END =====
 
     // Create Request
@@ -30,6 +37,8 @@ public class RequestManager {
         // Records the creation of a new maintenance request.
         recordHistory(code, "CREATED", "N/A",
             r.getStatus(), "New request created");
+        // Saves the updated requests list to the file.
+        saveRequests();
         //End===
         return r;
     }
@@ -53,6 +62,8 @@ public class RequestManager {
         // Records the modification made to the maintenance request.
         recordHistory(code, "MODIFIED", oldStatus,
         r.getStatus(), "Request information modified");
+        // Saves the modified request information.
+        saveRequests();
         //End===
     }
 
@@ -71,6 +82,8 @@ public class RequestManager {
         // Records the cancellation of the maintenance request.
         recordHistory(code, "CANCELED", oldStatus,
             r.getStatus(), "Request canceled");
+        // Saves the canceled request.
+        saveRequests();
         //End===
     }
 
@@ -88,6 +101,8 @@ public class RequestManager {
         // Records the transition from the previous status to the new status.
         recordHistory(code, "STATUS_CHANGED", oldStatus,
             r.getStatus(), "Request status updated");
+        // Saves the updated request status.
+        saveRequests();
     }
     //End===
 
@@ -151,5 +166,167 @@ public class RequestManager {
                     "Could not load request history", ex);
         }
     }
+    
+// Saves all maintenance requests to a text file.
+private void saveRequests() {
+
+    List<String> lines = new ArrayList<>();
+
+    for (MaintenanceRequest r : requests) {
+
+        String typeId = "-1";
+        String typeName = "";
+
+        if (r.getType() != null) {
+            typeId = String.valueOf(r.getType().getId());
+            typeName = r.getType().getName();
+        }
+
+        String line =
+                encode(r.getCode()) + "|" +
+                encode(r.getUserId()) + "|" +
+                encode(r.getTitle()) + "|" +
+                encode(r.getDescription()) + "|" +
+                encode(r.getLocation()) + "|" +
+                typeId + "|" +
+                encode(typeName) + "|" +
+                encode(r.getStatus()) + "|" +
+                r.getCreationDate().toString() + "|" +
+                encodeHistory(r.getHistory());
+
+        lines.add(line);
+    }
+
+    FileManager.saveList("data/requests.txt", lines);
+}
+
+// Loads previously saved maintenance requests.
+private void loadRequests() {
+
+    List<String> lines =
+            FileManager.loadList("data/requests.txt");
+
+    for (String line : lines) {
+
+        try {
+            String[] parts = line.split("\\|", -1);
+
+            if (parts.length != 10) {
+                continue;
+            }
+
+            String code = decode(parts[0]);
+            String userId = decode(parts[1]);
+            String title = decode(parts[2]);
+            String description = decode(parts[3]);
+            String location = decode(parts[4]);
+
+            int typeId = Integer.parseInt(parts[5]);
+            String typeName = decode(parts[6]);
+
+            RequestType type = null;
+
+            if (typeId != -1) {
+                type = new RequestType(typeId, typeName);
+            }
+
+            String status = decode(parts[7]);
+            LocalDate creationDate =
+                    LocalDate.parse(parts[8]);
+
+            List<String> history =
+                    decodeHistory(parts[9]);
+
+            MaintenanceRequest request =
+                    new MaintenanceRequest(
+                            code,
+                            userId,
+                            title,
+                            description,
+                            location,
+                            type,
+                            status,
+                            creationDate,
+                            history
+                    );
+
+            requests.add(request);
+
+            updateCounter(code);
+
+        } catch (Exception ex) {
+            System.err.println(
+                    "Could not load request: " + ex.getMessage());
+        }
+    }
+}
+
+// Updates the counter to avoid generating duplicate request codes.
+private void updateCounter(String code) {
+
+    try {
+        int number =
+                Integer.parseInt(code.substring(4));
+
+        if (number >= counter) {
+            counter = number + 1;
+        }
+
+    } catch (Exception ex) {
+        System.err.println("Invalid request code: " + code);
+    }
+}
+
+// Encodes text before saving it to the file.
+private String encode(String value) {
+
+    if (value == null) {
+        value = "";
+    }
+
+    return Base64.getEncoder().encodeToString(
+            value.getBytes(java.nio.charset.StandardCharsets.UTF_8)
+    );
+}
+
+// Decodes text after reading it from the file.
+private String decode(String value) {
+
+    return new String(
+            Base64.getDecoder().decode(value),
+            java.nio.charset.StandardCharsets.UTF_8
+    );
+}
+
+// Encodes the request's internal history list.
+private String encodeHistory(List<String> history) {
+
+    List<String> encodedHistory = new ArrayList<>();
+
+    for (String item : history) {
+        encodedHistory.add(encode(item));
+    }
+
+    return String.join("~", encodedHistory);
+}
+
+// Decodes the request's internal history list.
+private List<String> decodeHistory(String value) {
+
+    List<String> history = new ArrayList<>();
+
+    if (value == null || value.isEmpty()) {
+        return history;
+    }
+
+    String[] items = value.split("~", -1);
+
+    for (String item : items) {
+        history.add(decode(item));
+    }
+
+    return history;
+}
+
     //End
 }
