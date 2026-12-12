@@ -13,14 +13,12 @@ import java.util.List;
 
 public class RequestHistoryFileManager {
 
-    private static final String FILE_PATH =
-            "data/request_history.txt";
+    
 
     public void saveEntry(RequestHistoryEntry entry)
             throws IOException {
 
-        Path path = Paths.get(FILE_PATH);
-
+        Path path = FileManager.resolveFile("data/request_history.txt").toPath();
         Files.createDirectories(path.getParent());
 
         String line =
@@ -45,7 +43,7 @@ public class RequestHistoryFileManager {
 
         List<RequestHistoryEntry> history = new ArrayList<>();
 
-        Path path = Paths.get(FILE_PATH);
+        Path path = FileManager.resolveFile("data/request_history.txt").toPath();
 
         if (!Files.exists(path)) {
             return history;

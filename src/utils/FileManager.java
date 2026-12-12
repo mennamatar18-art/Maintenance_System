@@ -6,7 +6,7 @@ import java.nio.file.*;
 
 public class FileManager {
 
-    private static File resolveFile(String fileName) {
+    static File resolveFile(String fileName) {
         Path current = Paths.get("").toAbsolutePath().normalize();
         Path projectRoot = current;
 

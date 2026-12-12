@@ -8,3 +8,30 @@ Omar Tech (Technician) logged in.
 Omar Tech logged out.
 Sara Supervisor (Supervisor) logged in.
 Sara Supervisor logged out.
+Ahmed Employee (Employee) logged in.
+Ahmed Employee logged out.
+System Admin (Admin) logged in.
+System Admin logged out.
+Sara Supervisor (Supervisor) logged in.
+Sara Supervisor logged out.
+Omar Tech (Technician) logged in.
+Omar Tech logged out.
+System Admin (Admin) logged in.
+System Admin logged out.
+Sara Supervisor (Supervisor) logged in.
+Sara Supervisor logged out.
+Omar Tech (Technician) logged in.
+Omar Tech logged out.
+System Admin (Admin) logged in.
+System Admin logged out.
+Sara Supervisor (Supervisor) logged in.
+Sara Supervisor logged out.
+Omar Tech (Technician) logged in.
+Omar Tech logged out.
+mahmoud tech (Technician) logged in.
+mahmoud tech logged out.
+System Admin (Admin) logged in.
+System Admin (Admin) logged in.
+System Admin (Admin) logged in.
+System Admin (Admin) logged in.
+System Admin logged out.

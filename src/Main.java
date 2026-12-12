@@ -9,6 +9,11 @@ import models.Admin;
 import models.Employee;
 import models.Supervisor;
 import models.Technician;
+import models.RequestType;
+
+import java.util.ArrayList;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Main {
     public static void main(String[] args) {
@@ -23,6 +28,8 @@ public class Main {
 
             RequestManager requestManager =
                     new RequestManager();
+
+            List<RequestType> requestTypes = new ArrayList<>();
 
             TaskManager taskManager = new TaskManager(
                     requestManager,
@@ -40,7 +47,9 @@ public class Main {
                 userManager,
                 authManager,
                 authzManager,
-                taskManager
+                taskManager,
+                requestManager,
+                requestTypes
             ).setVisible(true);
         });
     }
