@@ -1,174 +1,413 @@
+
 package gui;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.JTableHeader;
 import java.awt.*;
 import java.util.List;
+
 import models.MaintenanceRequest;
 import managers.RequestManager;
+import managers.TaskManager;
 import models.RequestType;
 
-public class MaintenanceGUI extends JFrame {
-    private RequestManager manager;
+public class MaintenanceGUI extends JPanel {
 
-    private JTextField userField = new JTextField("emp01");
+    private RequestManager manager;
+    private TaskManager taskManager;
+
+    private JTextField userField = new JTextField();
     private JTextField titleField = new JTextField();
     private JTextField descField = new JTextField();
     private JTextField locationField = new JTextField();
+
     private JComboBox<RequestType> typeBox = new JComboBox<>();
     private JTextField searchField = new JTextField(12);
 
     private DefaultTableModel model = new DefaultTableModel(
-            new String[] { "Code", "Title", "Type", "Location", "Status", "Date" }, 0);
+            new String[]{"Code", "Title", "Type", "Location", "Status", "Date"}, 0
+    ) {
+        @Override
+        public boolean isCellEditable(int row, int column) {
+            return false;
+        }
+    };
+
     private JTable table = new JTable(model);
     private JTextArea historyArea = new JTextArea(5, 30);
 
-    public MaintenanceGUI(RequestManager manager, List<RequestType> types) {
-        super("Maintenance Request Management");
+    private final Color BG = new Color(245, 247, 250);
+    private final Color BLUE = new Color(36, 110, 180);
+    private final Color TEXT = new Color(36, 54, 75);
+    private final Color BORDER = new Color(230, 235, 242);
+
+    public MaintenanceGUI(
+            RequestManager manager,
+            List<RequestType> types,
+            String currentUserId,
+            TaskManager taskManager
+    ) {
+
         this.manager = manager;
-        for (RequestType t : types)
-            typeBox.addItem(t);
-        table.setDefaultEditor(Object.class, null); // table is read-only
+        this.taskManager = taskManager;
+
+        setLayout(new BorderLayout(10, 10));
+        setBackground(BG);
+        setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
+
+        // User ID
+        userField.setText(currentUserId);
+        userField.setEditable(false);
+        styleField(userField);
+
+        // Request Types
+        if (types != null) {
+            for (RequestType t : types) {
+                typeBox.addItem(t);
+            }
+        }
+
+        styleField(titleField);
+        styleField(descField);
+        styleField(locationField);
+        styleField(searchField);
+
+        typeBox.setFont(new Font("Arial", Font.PLAIN, 13));
+
+        // Table
+        table.setFont(new Font("Arial", Font.PLAIN, 12));
+        table.setRowHeight(28);
+        table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        table.setSelectionBackground(new Color(215, 230, 245));
+        table.setSelectionForeground(Color.BLACK);
+        table.setGridColor(BORDER);
+        table.setShowVerticalLines(false);
+
+        JTableHeader header = table.getTableHeader();
+        header.setFont(new Font("Arial", Font.BOLD, 12));
+        header.setBackground(new Color(230, 235, 242));
+        header.setForeground(TEXT);
+        header.setPreferredSize(new Dimension(0, 32));
+
+        // History
         historyArea.setEditable(false);
+        historyArea.setLineWrap(true);
+        historyArea.setWrapStyleWord(true);
+        historyArea.setFont(new Font("Arial", Font.PLAIN, 13));
+        historyArea.setBackground(Color.WHITE);
+        historyArea.setBorder(
+                BorderFactory.createEmptyBorder(8, 8, 8, 8)
+        );
 
-        // Form (left)
-        JPanel form = new JPanel(new GridLayout(0, 2, 5, 5));
-        form.add(new JLabel("User ID:"));
-        form.add(userField);
-        form.add(new JLabel("Title:"));
-        form.add(titleField);
-        form.add(new JLabel("Description:"));
-        form.add(descField);
-        form.add(new JLabel("Location:"));
-        form.add(locationField);
-        form.add(new JLabel("Type:"));
-        form.add(typeBox);
+        // Form
+        JPanel form = new JPanel(new GridLayout(0, 2, 8, 12));
+        form.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
+        form.setBackground(Color.WHITE);
 
-        JButton createBtn = new JButton("Create");
-        JButton modifyBtn = new JButton("Modify");
-        JButton cancelBtn = new JButton("Cancel Request");
-        JButton myBtn = new JButton("My Requests");
+        addFormRow(form, "User ID:", userField);
+        addFormRow(form, "Title:", titleField);
+        addFormRow(form, "Description:", descField);
+        addFormRow(form, "Location:", locationField);
+        addFormRow(form, "Type:", typeBox);
+
+        JButton createBtn = createButton("Create");
+        JButton modifyBtn = createButton("Modify");
+        JButton cancelBtn = createButton("Cancel Request");
+        JButton myBtn = createButton("My Requests");
+
         form.add(createBtn);
         form.add(modifyBtn);
         form.add(cancelBtn);
         form.add(myBtn);
 
         JPanel left = new JPanel(new BorderLayout());
-        left.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        left.setBackground(Color.WHITE);
+        left.setBorder(
+                BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(BORDER),
+                        BorderFactory.createTitledBorder("Request Information")
+                )
+        );
         left.add(form, BorderLayout.NORTH);
+        left.setPreferredSize(new Dimension(330, 0));
 
-        // Search (top of center)
-        JButton searchBtn = new JButton("Search");
-        JPanel search = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        search.add(new JLabel("Keyword:"));
+        // Search
+        JButton searchBtn = createButton("Search");
+
+        JPanel search = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 8));
+        search.setBackground(Color.WHITE);
+
+        JLabel keywordLabel = new JLabel("Keyword:");
+        keywordLabel.setFont(new Font("Arial", Font.BOLD, 12));
+        keywordLabel.setForeground(TEXT);
+
+        search.add(keywordLabel);
         search.add(searchField);
         search.add(searchBtn);
 
-        JPanel center = new JPanel(new BorderLayout());
+        // Table Panel
+        JPanel center = new JPanel(new BorderLayout(5, 5));
+        center.setBackground(BG);
         center.add(search, BorderLayout.NORTH);
         center.add(new JScrollPane(table), BorderLayout.CENTER);
 
-        // History (bottom)
+        // History Panel
         JScrollPane historyPane = new JScrollPane(historyArea);
-        historyPane.setBorder(BorderFactory.createTitledBorder("Request history"));
+        historyPane.setBorder(
+                BorderFactory.createTitledBorder("Request History")
+        );
+        historyPane.setPreferredSize(new Dimension(0, 130));
 
-        add(left, BorderLayout.WEST);
-        add(center, BorderLayout.CENTER);
-        add(historyPane, BorderLayout.SOUTH);
+        // Content
+        JPanel content = new JPanel(new BorderLayout(10, 10));
+        content.setBackground(BG);
+
+        content.add(left, BorderLayout.WEST);
+        content.add(center, BorderLayout.CENTER);
+        content.add(historyPane, BorderLayout.SOUTH);
+
+        add(content, BorderLayout.CENTER);
 
         // Actions
         createBtn.addActionListener(e -> createRequest());
         modifyBtn.addActionListener(e -> modifyRequest());
         cancelBtn.addActionListener(e -> cancelRequest());
-        myBtn.addActionListener(e -> fillTable(manager.getRequestsByUser(userField.getText())));
+
+        myBtn.addActionListener(e ->
+                fillTable(manager.getRequestsByUser(userField.getText()))
+        );
+
         searchBtn.addActionListener(e -> refresh());
+        searchField.addActionListener(e -> refresh());
+
         table.getSelectionModel().addListSelectionListener(e -> {
-            if (!e.getValueIsAdjusting())
+            if (!e.getValueIsAdjusting()) {
                 showSelected();
+            }
         });
 
         refresh();
-        setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setSize(950, 550);
-        setLocationRelativeTo(null);
+    }
+
+    private void addFormRow(
+            JPanel panel,
+            String labelText,
+            JComponent component
+    ) {
+
+        JLabel label = new JLabel(labelText);
+        label.setFont(new Font("Arial", Font.BOLD, 12));
+        label.setForeground(TEXT);
+
+        panel.add(label);
+        panel.add(component);
+    }
+
+    private void styleField(JTextField field) {
+
+        field.setFont(new Font("Arial", Font.PLAIN, 13));
+        field.setPreferredSize(new Dimension(150, 30));
+    }
+
+    private JButton createButton(String text) {
+
+        JButton button = new JButton(text);
+
+        button.setBackground(BLUE);
+        button.setForeground(Color.WHITE);
+        button.setFont(new Font("Arial", Font.BOLD, 12));
+        button.setFocusPainted(false);
+        button.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        button.setBorder(
+                BorderFactory.createEmptyBorder(8, 12, 8, 12)
+        );
+
+        return button;
     }
 
     private void createRequest() {
+
         try {
-            manager.createRequest(userField.getText(), titleField.getText(), descField.getText(),
-                    locationField.getText(), (RequestType) typeBox.getSelectedItem());
+
+            manager.createRequest(
+                    userField.getText(),
+                    titleField.getText(),
+                    descField.getText(),
+                    locationField.getText(),
+                    (RequestType) typeBox.getSelectedItem()
+            );
+
             titleField.setText("");
             descField.setText("");
             locationField.setText("");
+
             refresh();
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Request created successfully!"
+            );
+
         } catch (Exception ex) {
             error(ex);
         }
     }
 
     private void modifyRequest() {
+
         try {
-            manager.modifyRequest(selectedCode(), titleField.getText(), descField.getText(),
-                    locationField.getText(), (RequestType) typeBox.getSelectedItem());
+
+            manager.modifyRequest(
+                    selectedCode(),
+                    titleField.getText(),
+                    descField.getText(),
+                    locationField.getText(),
+                    (RequestType) typeBox.getSelectedItem()
+            );
+
             refresh();
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Request updated successfully!"
+            );
+
         } catch (Exception ex) {
             error(ex);
         }
     }
 
     private void cancelRequest() {
+
         try {
-            manager.cancelRequest(selectedCode());
+
+            String code = selectedCode();
+
+            // Cancel the request
+            manager.cancelRequest(code);
+
+            // Cancel its task assignment if it exists
+            if (taskManager != null) {
+                taskManager.cancelAssignmentForRequest(code);
+            }
+
             refresh();
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Request canceled successfully!"
+            );
+
         } catch (Exception ex) {
             error(ex);
         }
     }
 
     private void refresh() {
+
         fillTable(manager.searchRequests(searchField.getText()));
     }
 
     private void fillTable(List<MaintenanceRequest> list) {
+
         model.setRowCount(0);
         historyArea.setText("");
+
         for (MaintenanceRequest r : list) {
-            model.addRow(new Object[] { r.getCode(), r.getTitle(), r.getType(),
-                    r.getLocation(), r.getStatus(), r.getCreationDate() });
+
+            model.addRow(new Object[]{
+                    r.getCode(),
+                    r.getTitle(),
+                    r.getType(),
+                    r.getLocation(),
+                    r.getStatus(),
+                    r.getCreationDate()
+            });
         }
     }
 
-    // When a row is selected: fill the form and show its history
     private void showSelected() {
-        if (table.getSelectedRow() < 0)
+
+        if (table.getSelectedRow() < 0) {
             return;
-        MaintenanceRequest r = manager.getRequest(selectedCode());
-        titleField.setText(r.getTitle());
-        descField.setText(r.getDescription());
-        locationField.setText(r.getLocation());
-        typeBox.setSelectedItem(r.getType());
-        historyArea.setText(String.join("\n", r.getHistory()));
+        }
+
+        try {
+
+            MaintenanceRequest r = manager.getRequest(selectedCode());
+
+            titleField.setText(r.getTitle());
+            descField.setText(r.getDescription());
+            locationField.setText(r.getLocation());
+
+            typeBox.setSelectedItem(r.getType());
+
+            historyArea.setText(
+                    String.join("\n", r.getHistory())
+            );
+
+        } catch (Exception ex) {
+            error(ex);
+        }
     }
 
     private String selectedCode() {
+
         int row = table.getSelectedRow();
-        if (row < 0)
-            throw new IllegalArgumentException("Select a request from the table first");
+
+        if (row < 0) {
+            throw new IllegalArgumentException(
+                    "Select a request from the table first"
+            );
+        }
+
         return (String) model.getValueAt(row, 0);
     }
 
     private void error(Exception ex) {
-        JOptionPane.showMessageDialog(this, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+
+        JOptionPane.showMessageDialog(
+                this,
+                ex.getMessage(),
+                "Error",
+                JOptionPane.ERROR_MESSAGE
+        );
     }
 
+    // Standalone testing
     public static void main(String[] args) {
+
         RequestManager manager = new RequestManager();
+
         List<RequestType> types = List.of(
                 new RequestType(1, "Electrical"),
                 new RequestType(2, "Plumbing"),
-                new RequestType(3, "Computer Maintenance"));
-        manager.createRequest("emp01", "Broken light", "Hallway light not working", "Building A", types.get(0));
+                new RequestType(3, "Computer Maintenance")
+        );
 
-        SwingUtilities.invokeLater(() -> new MaintenanceGUI(manager, types).setVisible(true));
+        manager.createRequest(
+                "emp01",
+                "Broken light",
+                "Hallway light not working",
+                "Building A",
+                types.get(0)
+        );
+
+        SwingUtilities.invokeLater(() -> {
+
+            JFrame frame = new JFrame("Maintenance Request Management");
+
+            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
+            frame.setContentPane(
+                    new MaintenanceGUI(manager, types, "emp01", null)
+            );
+
+            frame.setSize(1040, 640);
+            frame.setLocationRelativeTo(null);
+            frame.setVisible(true);
+
+        });
     }
 }

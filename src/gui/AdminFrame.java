@@ -1,21 +1,16 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-package gui;
 
-/**
- *
- * @author IT
- */
+package gui;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.JTableHeader;
+import javax.swing.border.TitledBorder;
 
 import managers.AuthenticationManager;
 import managers.AuthorizationManager;
 import managers.UserManager;
 import managers.TaskManager;
+
 import models.Admin;
 import models.Employee;
 import models.Supervisor;
@@ -30,6 +25,7 @@ public class AdminFrame extends JFrame {
     private AuthenticationManager authManager;
     private AuthorizationManager authzManager;
     private TaskManager taskManager;
+
     private JTextField idField;
     private JTextField nameField;
     private JTextField emailField;
@@ -42,7 +38,16 @@ public class AdminFrame extends JFrame {
     private JTable userTable;
     private DefaultTableModel tableModel;
 
-    public AdminFrame(UserManager userManager,
+    // Application Colors
+    private final Color BACKGROUND = new Color(245, 247, 250);
+    private final Color BLUE = new Color(36, 110, 180);
+    private final Color WHITE = Color.WHITE;
+    private final Color HEADER = new Color(230, 235, 242);
+    private final Color TEXT = new Color(36, 54, 75);
+    private final Color SELECTED = new Color(215, 230, 245);
+
+    public AdminFrame(
+            UserManager userManager,
             AuthenticationManager authManager,
             AuthorizationManager authzManager,
             TaskManager taskManager) {
@@ -51,6 +56,7 @@ public class AdminFrame extends JFrame {
         this.authManager = authManager;
         this.authzManager = authzManager;
         this.taskManager = taskManager;
+
         // Check Admin Authorization
         User currentUser = authManager.getLoggedInUser();
 
@@ -61,33 +67,28 @@ public class AdminFrame extends JFrame {
         }
 
         setTitle("User Management");
-        setSize(1100, 750);
+        setSize(1040, 640);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
 
         // Main Panel
-        JPanel mainPanel = new JPanel(new GridBagLayout());
-        mainPanel.setBackground(new Color(245, 247, 250));
+        JPanel mainPanel = new JPanel(new BorderLayout(12, 12));
+        mainPanel.setBackground(BACKGROUND);
+        mainPanel.setBorder(
+                BorderFactory.createEmptyBorder(15, 20, 15, 20)
+        );
 
-        // Content Panel
-        JPanel contentPanel = new JPanel();
-        contentPanel.setLayout(
-                new BoxLayout(contentPanel, BoxLayout.Y_AXIS));
-
-        contentPanel.setPreferredSize(new Dimension(950, 650));
-        contentPanel.setBackground(new Color(245, 247, 250));
-        contentPanel.setBorder(
-                BorderFactory.createEmptyBorder(15, 15, 15, 15));
+        // Top Section
+        JPanel topSection = new JPanel();
+        topSection.setLayout(
+                new BoxLayout(topSection, BoxLayout.Y_AXIS)
+        );
+        topSection.setBackground(BACKGROUND);
 
         // User Information Panel
-        JPanel formPanel = new JPanel(new GridLayout(3, 4, 12, 15));
-
-        formPanel.setBorder(
-                BorderFactory.createTitledBorder("User Information"));
-
-        formPanel.setBackground(Color.WHITE);
-        formPanel.setPreferredSize(new Dimension(920, 180));
-        formPanel.setMaximumSize(new Dimension(920, 180));
+        JPanel formPanel = new JPanel(new GridLayout(3, 4, 15, 12));
+        formPanel.setBackground(WHITE);
+        formPanel.setBorder(createSectionBorder("User Information"));
 
         // Fields
         idField = new JTextField();
@@ -96,58 +97,61 @@ public class AdminFrame extends JFrame {
         passwordField = new JPasswordField();
         phoneField = new JTextField();
 
-        roleBox = new JComboBox<>(
-                new String[] {
-                        "Employee",
-                        "Technician",
-                        "Supervisor",
-                        "Admin"
-                });
+        roleBox = new JComboBox<>(new String[]{
+            "Employee",
+            "Technician",
+            "Supervisor",
+            "Admin"
+        });
 
-        // Field Size
+        // Field Styling
         JTextField[] fields = {
-                idField, nameField, emailField, phoneField
+            idField, nameField, emailField, phoneField
         };
 
         for (JTextField field : fields) {
-            field.setPreferredSize(new Dimension(200, 32));
-            field.setFont(new Font("Arial", Font.PLAIN, 14));
+            styleField(field);
         }
 
-        passwordField.setPreferredSize(new Dimension(200, 32));
-        passwordField.setFont(new Font("Arial", Font.PLAIN, 14));
+        passwordField.setFont(new Font("Arial", Font.PLAIN, 15));
+        passwordField.setBackground(WHITE);
 
-        roleBox.setPreferredSize(new Dimension(200, 32));
+        roleBox.setFont(new Font("Arial", Font.PLAIN, 14));
+        roleBox.setBackground(WHITE);
 
-        // Add Form Components
-        formPanel.add(new JLabel("User ID:"));
+        // Labels
+        addFormLabel(formPanel, "User ID:");
         formPanel.add(idField);
 
-        formPanel.add(new JLabel("Name:"));
+        addFormLabel(formPanel, "Name:");
         formPanel.add(nameField);
 
-        formPanel.add(new JLabel("Email:"));
+        addFormLabel(formPanel, "Email:");
         formPanel.add(emailField);
 
-        formPanel.add(new JLabel("Password:"));
+        addFormLabel(formPanel, "Password:");
         formPanel.add(passwordField);
 
-        formPanel.add(new JLabel("Phone:"));
+        addFormLabel(formPanel, "Phone:");
         formPanel.add(phoneField);
 
-        formPanel.add(new JLabel("Role:"));
+        addFormLabel(formPanel, "Role:");
         formPanel.add(roleBox);
+
+        formPanel.setMaximumSize(
+                new Dimension(Integer.MAX_VALUE, 170)
+        );
 
         // Buttons Panel
         JPanel buttonsPanel = new JPanel(
-                new FlowLayout(FlowLayout.CENTER, 12, 10));
+                new FlowLayout(FlowLayout.CENTER, 15, 10)
+        );
+        buttonsPanel.setBackground(BACKGROUND);
 
-        buttonsPanel.setBackground(new Color(245, 247, 250));
-
-        JButton addButton = new JButton("Add");
-        JButton updateButton = new JButton("Update");
-        JButton deleteButton = new JButton("Delete");
-        JButton clearButton = new JButton("Clear");
+        JButton addButton = createButton("Add");
+        JButton updateButton = createButton("Update");
+        JButton deleteButton = createButton("Delete");
+        JButton clearButton = createButton("Clear");
 
         buttonsPanel.add(addButton);
         buttonsPanel.add(updateButton);
@@ -156,24 +160,32 @@ public class AdminFrame extends JFrame {
 
         // Search Panel
         JPanel searchPanel = new JPanel(
-                new FlowLayout(FlowLayout.CENTER, 10, 10));
+                new FlowLayout(FlowLayout.CENTER, 12, 8)
+        );
+        searchPanel.setBackground(BACKGROUND);
 
-        searchPanel.setBackground(new Color(245, 247, 250));
+        searchField = new JTextField(20);
+        searchField.setPreferredSize(new Dimension(250, 32));
+        styleField(searchField);
 
-        searchField = new JTextField(18);
-        searchField.setPreferredSize(new Dimension(220, 32));
+        JButton searchButton = createButton("Search");
+        JButton showAllButton = createButton("Show All");
 
-        JButton searchButton = new JButton("Search");
-        JButton showAllButton = new JButton("Show All");
+        JLabel searchLabel = new JLabel("Search by ID:");
+        styleLabel(searchLabel);
 
-        searchPanel.add(new JLabel("Search by ID:"));
+        searchPanel.add(searchLabel);
         searchPanel.add(searchField);
         searchPanel.add(searchButton);
         searchPanel.add(showAllButton);
 
+        topSection.add(formPanel);
+        topSection.add(buttonsPanel);
+        topSection.add(searchPanel);
+
         // Users Table
         String[] columns = {
-                "ID", "Name", "Email", "Phone", "Role"
+            "ID", "Name", "Email", "Phone", "Role"
         };
 
         tableModel = new DefaultTableModel(columns, 0) {
@@ -185,41 +197,42 @@ public class AdminFrame extends JFrame {
 
         userTable = new JTable(tableModel);
         userTable.setRowHeight(28);
-        userTable.setFont(new Font("Arial", Font.PLAIN, 14));
+        userTable.setFont(new Font("Arial", Font.PLAIN, 12));
+        userTable.setForeground(TEXT);
+        userTable.setBackground(WHITE);
+        userTable.setSelectionBackground(SELECTED);
+        userTable.setSelectionForeground(TEXT);
+        userTable.setGridColor(HEADER);
+        userTable.setShowGrid(true);
+
+        JTableHeader tableHeader = userTable.getTableHeader();
+        tableHeader.setFont(new Font("Arial", Font.BOLD, 12));
+        tableHeader.setBackground(HEADER);
+        tableHeader.setForeground(TEXT);
+        tableHeader.setReorderingAllowed(false);
 
         JScrollPane scrollPane = new JScrollPane(userTable);
-        scrollPane.setPreferredSize(new Dimension(920, 240));
-        scrollPane.setMaximumSize(new Dimension(920, 240));
+        scrollPane.setBackground(WHITE);
+        scrollPane.getViewport().setBackground(WHITE);
+        scrollPane.setBorder(createSectionBorder("Users List"));
 
         // Bottom Buttons
         JPanel bottomPanel = new JPanel(
-                new FlowLayout(FlowLayout.CENTER, 15, 10));
+                new FlowLayout(FlowLayout.CENTER, 20, 8)
+        );
+        bottomPanel.setBackground(BACKGROUND);
 
-        bottomPanel.setBackground(new Color(245, 247, 250));
-
-        JButton profileButton = new JButton("My Profile");
-        JButton logoutButton = new JButton("Logout");
+        JButton profileButton = createButton("My Profile");
+        JButton logoutButton = createButton("Logout");
 
         bottomPanel.add(profileButton);
         bottomPanel.add(logoutButton);
 
-        // Add Everything to Content Panel
-        formPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
-        buttonsPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
-        searchPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
-        scrollPane.setAlignmentX(Component.CENTER_ALIGNMENT);
-        bottomPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        // Add Sections to Main Panel
+        mainPanel.add(topSection, BorderLayout.NORTH);
+        mainPanel.add(scrollPane, BorderLayout.CENTER);
+        mainPanel.add(bottomPanel, BorderLayout.SOUTH);
 
-        contentPanel.add(formPanel);
-        contentPanel.add(Box.createVerticalStrut(5));
-        contentPanel.add(buttonsPanel);
-        contentPanel.add(searchPanel);
-        contentPanel.add(scrollPane);
-        contentPanel.add(Box.createVerticalStrut(10));
-        contentPanel.add(bottomPanel);
-
-        // Center Content
-        mainPanel.add(contentPanel);
         add(mainPanel);
 
         // Button Actions
@@ -227,6 +240,7 @@ public class AdminFrame extends JFrame {
         updateButton.addActionListener(e -> updateUser());
         deleteButton.addActionListener(e -> deleteUser());
         clearButton.addActionListener(e -> clearFields());
+
         searchButton.addActionListener(e -> searchUser());
 
         showAllButton.addActionListener(e -> {
@@ -260,12 +274,57 @@ public class AdminFrame extends JFrame {
                 roleBox.setSelectedItem(
                         tableModel.getValueAt(row, 4).toString());
 
-                // Role cannot be changed while updating
                 roleBox.setEnabled(false);
             }
         });
 
         refreshTable();
+    }
+
+    // Styling Methods
+
+    private void styleField(JTextField field) {
+        field.setFont(new Font("Arial", Font.PLAIN, 14));
+        field.setForeground(TEXT);
+        field.setBackground(WHITE);
+    }
+
+    private void styleLabel(JLabel label) {
+        label.setFont(new Font("Arial", Font.BOLD, 13));
+        label.setForeground(TEXT);
+    }
+
+    private void addFormLabel(JPanel panel, String text) {
+        JLabel label = new JLabel(text);
+        styleLabel(label);
+        panel.add(label);
+    }
+
+    private JButton createButton(String text) {
+        JButton button = new JButton(text);
+
+        button.setFont(new Font("Arial", Font.BOLD, 12));
+        button.setBackground(BLUE);
+        button.setForeground(WHITE);
+        button.setFocusPainted(false);
+        button.setOpaque(true);
+        button.setBorderPainted(false);
+        button.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        button.setPreferredSize(new Dimension(110, 34));
+
+        return button;
+    }
+
+    private TitledBorder createSectionBorder(String title) {
+        TitledBorder border = BorderFactory.createTitledBorder(
+                BorderFactory.createLineBorder(HEADER),
+                title
+        );
+
+        border.setTitleFont(new Font("Arial", Font.BOLD, 13));
+        border.setTitleColor(TEXT);
+
+        return border;
     }
 
     // Add User
@@ -444,11 +503,8 @@ public class AdminFrame extends JFrame {
             tableModel.setRowCount(0);
 
             if (user != null) {
-
                 addRow(user);
-
             } else {
-
                 JOptionPane.showMessageDialog(
                         this, "User not found!");
             }
@@ -488,12 +544,12 @@ public class AdminFrame extends JFrame {
             role = "Employee";
         }
 
-        tableModel.addRow(new Object[] {
-                user.getUserId(),
-                user.getName(),
-                user.getEmail(),
-                user.getPhone(),
-                role
+        tableModel.addRow(new Object[]{
+            user.getUserId(),
+            user.getName(),
+            user.getEmail(),
+            user.getPhone(),
+            role
         });
     }
 
@@ -507,8 +563,6 @@ public class AdminFrame extends JFrame {
         phoneField.setText("");
 
         roleBox.setSelectedIndex(0);
-
-        // Enable Role selection again for adding users
         roleBox.setEnabled(true);
 
         userTable.clearSelection();
@@ -531,14 +585,9 @@ public class AdminFrame extends JFrame {
     // Logout
     private void logout() {
 
-        authManager.logout();
-        dispose();
-
-        new LoginFrame(
-                userManager,
-                authManager,
-                authzManager,
-                taskManager
-        ).setVisible(true);
+        JOptionPane.showMessageDialog(
+                this,
+                "Please use the Logout button in the main window."
+        );
     }
 }
