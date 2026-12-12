@@ -8,6 +8,7 @@ import java.awt.*;
 import java.util.List;
 
 import models.MaintenanceRequest;
+import models.RequestHistoryEntry;
 import managers.RequestManager;
 import managers.TaskManager;
 import models.RequestType;
@@ -341,16 +342,50 @@ public class MaintenanceGUI extends JPanel {
             descField.setText(r.getDescription());
             locationField.setText(r.getLocation());
 
-            typeBox.setSelectedItem(r.getType());
+            selectRequestType(r.getType());
 
-            historyArea.setText(
-                    String.join("\n", r.getHistory())
-            );
+            // Retrieves the saved history records for the selected request.
+            List<RequestHistoryEntry> history =
+                manager.getRequestHistory(r.getCode());
+
+            // Displays all recorded events in the history area.
+            StringBuilder historyText = new StringBuilder();
+
+            for (RequestHistoryEntry entry : history) {
+                historyText.append(entry.toString())
+                    .append(System.lineSeparator());
+            }
+
+            historyArea.setText(historyText.toString());
+            
 
         } catch (Exception ex) {
             error(ex);
         }
     }
+
+    // Selects the matching request type using its unique ID.
+private void selectRequestType(RequestType requestType) {
+
+    if (requestType == null) {
+        typeBox.setSelectedIndex(-1);
+        return;
+    }
+
+    for (int i = 0; i < typeBox.getItemCount(); i++) {
+
+        RequestType item = typeBox.getItemAt(i);
+
+        if (item != null
+                && item.getId() == requestType.getId()) {
+
+            typeBox.setSelectedIndex(i);
+            return;
+        }
+    }
+
+    typeBox.setSelectedIndex(-1);
+}
 
     private String selectedCode() {
 
@@ -386,13 +421,16 @@ public class MaintenanceGUI extends JPanel {
                 new RequestType(3, "Computer Maintenance")
         );
 
-        manager.createRequest(
-                "emp01",
-                "Broken light",
-                "Hallway light not working",
-                "Building A",
-                types.get(0)
-        );
+        if (manager.getAllRequests().isEmpty()) {
+
+            manager.createRequest(
+                    "emp01",
+                    "Broken light",
+                    "Hallway light not working",
+                    "Building A",
+                    types.get(0)
+            );
+        }
 
         SwingUtilities.invokeLater(() -> {
 
