@@ -4,9 +4,20 @@ import javax.swing.*;
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
+import managers.AuthenticationManager;
+import managers.AuthorizationManager;
+import managers.TaskManager;
+import managers.UserManager;
+import models.User;
 import utils.FileManager;
 
 public class MainWindow extends JFrame {
+    private UserManager userManager;
+    private AuthenticationManager authManager;
+    private AuthorizationManager authzManager;
+    private User currentUser;
+    private TaskManager taskManager;
+
     private CardLayout cardLayout = new CardLayout();
     private JPanel contentPanel = new JPanel(cardLayout);
     private List<String> savedNotes;
@@ -20,12 +31,24 @@ public class MainWindow extends JFrame {
     private final Color cardBorder = new Color(203, 213, 225);
 
     public MainWindow(String username, String role) {
-        savedNotes = FileManager.loadList("activity_log.txt");
+    this(username, role, null, null, null, null);}
+
+    public MainWindow(String username, String role,
+                      UserManager userManager,
+                      AuthenticationManager authManager,
+                      AuthorizationManager authzManager,
+                      TaskManager taskManager) {
+        this.userManager = userManager;
+        this.authManager = authManager;
+        this.authzManager = authzManager;
+        this.taskManager = taskManager;
+        this.currentUser = (authManager != null) ? authManager.getLoggedInUser() : null;
+        savedNotes = FileManager.loadList("data/activity_log.txt");
         if (savedNotes.isEmpty()) {
             savedNotes = new ArrayList<>();
         }
         savedNotes.add(username + " (" + role + ") logged in.");
-        FileManager.saveList("activity_log.txt", savedNotes);
+        FileManager.saveList("data/activity_log.txt", savedNotes);
 
         setTitle("Maintenance & Service Request Management System - " + username);
         setSize(1040, 640);
@@ -67,6 +90,10 @@ public class MainWindow extends JFrame {
         JButton btnProfile = createNavButton("My Profile", false);
         JButton btnLogout = createNavButton("Logout", true);
 
+        boolean isAdmin = (authzManager != null && currentUser != null && authzManager.canManageUsers(currentUser))
+                || "Admin".equalsIgnoreCase(role);
+        btnAdmin.setEnabled(isAdmin);
+
         navButtons.add(btnHome);
         navButtons.add(btnAdmin);
         navButtons.add(btnRequests);
@@ -90,11 +117,14 @@ public class MainWindow extends JFrame {
 
         contentPanel.setOpaque(false);
         contentPanel.add(createHomePanel(username, role), "HOME");
-        contentPanel.add(createPlaceholder("Administrative Module (Users, Request Types, Task Phases)", new Color(79, 70, 229)), "ADMIN");
+        contentPanel.add(createAdminTabPanel(), "ADMIN");
         contentPanel.add(createPlaceholder("Maintenance Request Module (Create, Modify, Track, History)", new Color(2, 132, 199)), "REQUESTS");
-        contentPanel.add(createPlaceholder("Task Assignment Module (Assign, Reassign, Status, Work Log)", new Color(217, 119, 6)), "TASKS");
+        contentPanel.add(
+        new TaskAssignmentGUI(this.taskManager),
+            "TASKS"
+        );
         contentPanel.add(createPlaceholder("Reporting Module (Request, Technician, Workload, Completion Time)", new Color(5, 150, 105)), "REPORTS");
-        contentPanel.add(createPlaceholder("User Profile Module (Update Personal Info - Except ID)", new Color(124, 58, 237)), "PROFILE");
+        contentPanel.add(createProfileTabPanel(), "PROFILE");
 
         workspaceWrapper.add(contentPanel, BorderLayout.CENTER);
 
@@ -109,7 +139,7 @@ public class MainWindow extends JFrame {
         statusLbl.setFont(new Font("Arial", Font.PLAIN, 11));
         statusLbl.setForeground(new Color(51, 65, 85));
 
-        JLabel fileLbl = new JLabel("Storage: activity_log.txt");
+        JLabel fileLbl = new JLabel("Storage: data/activity_log.txt");
         fileLbl.setFont(new Font("Arial", Font.BOLD, 11));
         fileLbl.setForeground(new Color(22, 163, 74));
 
@@ -143,15 +173,53 @@ public class MainWindow extends JFrame {
 
         btnLogout.addActionListener(e -> {
             savedNotes.add(username + " logged out.");
-            FileManager.saveList("activity_log.txt", savedNotes);
+            FileManager.saveList("data/activity_log.txt", savedNotes);
+            if (authManager != null) {
+                authManager.logout();
+            }
             dispose();
-            new LoginFrame().setVisible(true);
-        });
+            new LoginFrame(
+                userManager,
+                authManager,
+                authzManager,
+                taskManager
+            ).setVisible(true);
+            });
 
         add(topBar, BorderLayout.NORTH);
         add(sidebar, BorderLayout.WEST);
         add(workspaceWrapper, BorderLayout.CENTER);
         add(statusBar, BorderLayout.SOUTH);
+    }
+
+    private JPanel createAdminTabPanel() {
+        JPanel panel = new JPanel(new BorderLayout(12, 12));
+        panel.setOpaque(false);
+
+        if (userManager != null && authManager != null && authzManager != null) {
+            AdminFrame adminFrame = new AdminFrame(userManager, authManager, authzManager, taskManager);
+            Container content = adminFrame.getContentPane();
+            adminFrame.dispose();
+            panel.add(content, BorderLayout.CENTER);
+        } else {
+            panel.add(createPlaceholder("Administrative Module", new Color(79, 70, 229)), BorderLayout.CENTER);
+        }
+        return panel;
+    }
+
+    private JPanel createProfileTabPanel() {
+        JPanel panel = new JPanel(new BorderLayout(12, 12));
+        panel.setOpaque(false);
+
+        if (userManager != null && authManager != null && authzManager != null && currentUser != null) {
+            ProfileFrame profileFrame = new ProfileFrame(userManager, authManager, authzManager, taskManager, null);
+            Container content = profileFrame.getContentPane();
+            profileFrame.dispose();
+            panel.add(content, BorderLayout.CENTER);
+        } else {
+            panel.add(createPlaceholder("User Profile Module (Update Personal Info - Except ID)", new Color(124, 58, 237)), BorderLayout.CENTER);
+        }
+        return panel;
     }
 
     private JButton createNavButton(String text, boolean isLogout) {
@@ -165,7 +233,7 @@ public class MainWindow extends JFrame {
         btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
         if (isLogout) {
-            btn.setBackground(new Color(127, 29, 29));
+            btn.setBackground(logoutColor);
             btn.setForeground(new Color(254, 202, 202));
         } else {
             btn.setBackground(sidebarColor);
@@ -173,14 +241,14 @@ public class MainWindow extends JFrame {
             btn.addMouseListener(new java.awt.event.MouseAdapter() {
                 @Override
                 public void mouseEntered(java.awt.event.MouseEvent e) {
-                    if (!btn.getBackground().equals(activeNavColor)) {
+                    if (btn.isEnabled() && !btn.getBackground().equals(activeNavColor)) {
                         btn.setBackground(sidebarHoverColor);
                     }
                 }
 
                 @Override
                 public void mouseExited(java.awt.event.MouseEvent e) {
-                    if (!btn.getBackground().equals(activeNavColor)) {
+                    if (btn.isEnabled() && !btn.getBackground().equals(activeNavColor)) {
                         btn.setBackground(sidebarColor);
                     }
                 }

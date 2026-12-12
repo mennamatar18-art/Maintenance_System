@@ -14,6 +14,7 @@ import javax.swing.*;
 import managers.AuthenticationManager;
 import managers.AuthorizationManager;
 import managers.UserManager;
+import managers.TaskManager;
 import models.User;
 
 import java.awt.*;
@@ -23,6 +24,7 @@ public class ProfileFrame extends JFrame {
     private UserManager userManager;
     private AuthenticationManager authManager;
     private AuthorizationManager authzManager;
+    private TaskManager taskManager;
     private Runnable onBack;
 
     private JTextField nameField;
@@ -32,11 +34,13 @@ public class ProfileFrame extends JFrame {
     public ProfileFrame(UserManager userManager,
             AuthenticationManager authManager,
             AuthorizationManager authzManager,
+            TaskManager taskManager,
             Runnable onBack) {
 
         this.userManager = userManager;
         this.authManager = authManager;
         this.authzManager = authzManager;
+        this.taskManager = taskManager;
         this.onBack = onBack;
 
         setTitle("My Profile");
@@ -184,6 +188,8 @@ public class ProfileFrame extends JFrame {
         new LoginFrame(
                 userManager,
                 authManager,
-                authzManager).setVisible(true);
+                authzManager,
+                taskManager
+        ).setVisible(true);
     }
 }

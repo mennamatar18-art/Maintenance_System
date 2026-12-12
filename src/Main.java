@@ -1,0 +1,33 @@
+import javax.swing.SwingUtilities;
+import gui.*;
+import managers.AuthenticationManager;
+import managers.AuthorizationManager;
+import managers.TaskManager;
+import managers.UserManager;
+import models.Admin;
+import models.Employee;
+import models.Supervisor;
+import models.Technician;
+
+public class Main {
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> {
+            UserManager userManager = new UserManager();
+            AuthenticationManager authManager = new AuthenticationManager(userManager);
+            AuthorizationManager authzManager = new AuthorizationManager();
+            TaskManager taskManager = new TaskManager();
+
+            userManager.addUser(new Admin(1, "System Admin", "admin@gmail.com", "1234", "01000000000"));
+            userManager.addUser(new Employee(2, "Ahmed Employee", "emp@gmail.com", "1234", "01100000000"));
+            userManager.addUser(new Supervisor(3, "Sara Supervisor", "sup@gmail.com", "1234", "01200000000"));
+            userManager.addUser(new Technician(4, "Omar Tech", "tech@gmail.com", "1234", "01500000000"));
+
+            new LoginFrame(
+                userManager,
+                authManager,
+                authzManager,
+                taskManager
+            ).setVisible(true);
+        });
+    }
+}

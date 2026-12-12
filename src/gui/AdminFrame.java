@@ -15,6 +15,7 @@ import javax.swing.table.DefaultTableModel;
 import managers.AuthenticationManager;
 import managers.AuthorizationManager;
 import managers.UserManager;
+import managers.TaskManager;
 import models.Admin;
 import models.Employee;
 import models.Supervisor;
@@ -28,7 +29,7 @@ public class AdminFrame extends JFrame {
     private UserManager userManager;
     private AuthenticationManager authManager;
     private AuthorizationManager authzManager;
-
+    private TaskManager taskManager;
     private JTextField idField;
     private JTextField nameField;
     private JTextField emailField;
@@ -43,12 +44,13 @@ public class AdminFrame extends JFrame {
 
     public AdminFrame(UserManager userManager,
             AuthenticationManager authManager,
-            AuthorizationManager authzManager) {
+            AuthorizationManager authzManager,
+            TaskManager taskManager) {
 
         this.userManager = userManager;
         this.authManager = authManager;
         this.authzManager = authzManager;
-
+        this.taskManager = taskManager;
         // Check Admin Authorization
         User currentUser = authManager.getLoggedInUser();
 
@@ -521,7 +523,9 @@ public class AdminFrame extends JFrame {
                 userManager,
                 authManager,
                 authzManager,
-                () -> setVisible(true)).setVisible(true);
+                taskManager,
+                () -> setVisible(true)
+        ).setVisible(true);
     }
 
     // Logout
@@ -533,6 +537,8 @@ public class AdminFrame extends JFrame {
         new LoginFrame(
                 userManager,
                 authManager,
-                authzManager).setVisible(true);
+                authzManager,
+                taskManager
+        ).setVisible(true);
     }
 }
