@@ -1,72 +1,112 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-
-/**
- *
- * @author IT
- */
-//  import models.user;
-// import  managers.UserManager;
 
 import javax.swing.SwingUtilities;
+import javax.swing.JOptionPane;
+import java.util.List;
 
 import gui.LoginFrame;
 import managers.AuthenticationManager;
 import managers.AuthorizationManager;
 import managers.UserManager;
 import managers.TaskManager;
+import managers.RequestManager;
+
 import models.Admin;
 import models.Employee;
+import models.RequestType;
 
 public class Test {
 
-        public static void main(String[] args) {
+    public static void main(String[] args) {
 
-                UserManager userManager = new UserManager();
+        try {
+            System.out.println("1 - Starting application");
 
-                AuthenticationManager authManager = new AuthenticationManager(userManager);
+            UserManager userManager = new UserManager();
 
-                AuthorizationManager authzManager = new AuthorizationManager();
-                TaskManager taskManager = new TaskManager();
-                // Create a sample Admin account
-                Admin admin = new Admin(
-                                1,
-                                "System Admin",
-                                "admin@gmail.com",
-                                "1234",
-                                "01000000000");
+            AuthenticationManager authManager =
+                    new AuthenticationManager(userManager);
 
-                userManager.addUser(admin);
+            AuthorizationManager authzManager =
+                    new AuthorizationManager();
 
-                // Create a sample Employee account
-                Employee employee = new Employee(
-                                2,
-                                "Ahmed",
-                                "ahmed@gmail.com",
-                                "1234",
-                                "01100000000");
+            RequestManager requestManager = new RequestManager();
 
-                Employee employee1 = new Employee(
-                                7,
-                                "Ahmed hh",
-                                "ahmed11@gmail.com",
-                                "12345",
-                                "01100000000");
+            List<RequestType> requestTypes = List.of(
+                    new RequestType(1, "Electrical"),
+                    new RequestType(2, "Plumbing"),
+                    new RequestType(3, "Computer Maintenance")
+            );
 
-                userManager.addUser(employee);
-                userManager.addUser(employee1);
+            System.out.println("2 - Creating TaskManager");
 
-                // Open Login Screen
-                SwingUtilities.invokeLater(() -> {
+            TaskManager taskManager = new TaskManager(
+                    requestManager,
+                    userManager,
+                    authManager,
+                    authzManager
+            );
 
-                        new LoginFrame(
-                                        userManager,
-                                        authManager,
-                                        authzManager,
-                                        taskManager).setVisible(true);
+            System.out.println("3 - TaskManager created");
 
-                });
+            Admin admin = new Admin(
+                    1,
+                    "System Admin",
+                    "admin@gmail.com",
+                    "1234",
+                    "01000000000"
+            );
+
+            Employee employee = new Employee(
+                    2,
+                    "Ahmed",
+                    "ahmed@gmail.com",
+                    "1234",
+                    "01100000000"
+            );
+
+            Employee employee1 = new Employee(
+                    7,
+                    "Ahmed hh",
+                    "ahmed11@gmail.com",
+                    "12345",
+                    "01100000000"
+            );
+
+            userManager.addUser(admin);
+            userManager.addUser(employee);
+            userManager.addUser(employee1);
+
+            System.out.println("4 - Opening LoginFrame");
+
+            SwingUtilities.invokeLater(() -> {
+                try {
+                    LoginFrame login = new LoginFrame(
+                            userManager,
+                            authManager,
+                            authzManager,
+                            taskManager,
+                            requestManager,
+                            requestTypes
+                    );
+
+                    login.setVisible(true);
+
+                    System.out.println("5 - LoginFrame opened");
+
+                } catch (Exception ex) {
+                    ex.printStackTrace();
+                }
+            });
+
+        } catch (Exception ex) {
+            ex.printStackTrace();
+
+            JOptionPane.showMessageDialog(
+                    null,
+                    ex.toString(),
+                    "Application Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
         }
+    }
 }
