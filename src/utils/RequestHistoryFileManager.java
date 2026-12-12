@@ -14,7 +14,7 @@ import java.util.List;
 public class RequestHistoryFileManager {
 
     private static final String FILE_PATH =
-            "Data/request_history.txt";
+            "data/request_history.txt";
 
     public void saveEntry(RequestHistoryEntry entry)
             throws IOException {
