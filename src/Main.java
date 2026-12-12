@@ -4,6 +4,7 @@ import managers.AuthenticationManager;
 import managers.AuthorizationManager;
 import managers.TaskManager;
 import managers.UserManager;
+import managers.RequestManager;
 import models.Admin;
 import models.Employee;
 import models.Supervisor;
@@ -12,10 +13,23 @@ import models.Technician;
 public class Main {
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
-            UserManager userManager = new UserManager();
-            AuthenticationManager authManager = new AuthenticationManager(userManager);
-            AuthorizationManager authzManager = new AuthorizationManager();
-            TaskManager taskManager = new TaskManager();
+           UserManager userManager = new UserManager();
+
+           AuthenticationManager authManager =
+                    new AuthenticationManager(userManager);
+
+            AuthorizationManager authzManager =
+                    new AuthorizationManager();
+
+            RequestManager requestManager =
+                    new RequestManager();
+
+            TaskManager taskManager = new TaskManager(
+                    requestManager,
+                    userManager,
+                    authManager,
+                    authzManager
+            );
 
             userManager.addUser(new Admin(1, "System Admin", "admin@gmail.com", "1234", "01000000000"));
             userManager.addUser(new Employee(2, "Ahmed Employee", "emp@gmail.com", "1234", "01100000000"));

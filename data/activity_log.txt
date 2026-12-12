@@ -1,2 +1,10 @@
 System Admin (Admin) logged in.
 System Admin logged out.
+Sara Supervisor (Supervisor) logged in.
+Omar Tech (Technician) logged in.
+Omar Tech logged out.
+Sara Supervisor (Supervisor) logged in.
+Omar Tech (Technician) logged in.
+Omar Tech logged out.
+Sara Supervisor (Supervisor) logged in.
+Sara Supervisor logged out.
