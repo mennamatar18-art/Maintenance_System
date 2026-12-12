@@ -1,3 +1,4 @@
+
 package models;
 
 import java.time.LocalDate;
@@ -5,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class MaintenanceRequest {
+
     public static final String PENDING = "Pending";
     public static final String ASSIGNED = "Assigned";
     public static final String IN_PROGRESS = "In Progress";
@@ -16,22 +18,56 @@ public class MaintenanceRequest {
     private String title;
     private String description;
     private String location;
-    private RequestType type; // Association
+    private RequestType type;
     private String status;
     private LocalDate creationDate;
-    private List<String> history = new ArrayList<>(); // Composition
+    private List<String> history = new ArrayList<>();
 
-    public MaintenanceRequest(String code, String userId, String title, String description,
-            String location, RequestType type) {
+    // Constructor for creating a NEW request
+    public MaintenanceRequest(
+            String code,
+            String userId,
+            String title,
+            String description,
+            String location,
+            RequestType type) {
+
         this.code = code;
         this.userId = userId;
         setTitle(title);
         this.description = description;
         this.location = location;
         this.type = type;
+
         this.status = PENDING;
         this.creationDate = LocalDate.now();
+
         history.add(creationDate + ": Created as " + PENDING);
+    }
+
+    // Constructor for RESTORING an existing request from a file
+    public MaintenanceRequest(
+            String code,
+            String userId,
+            String title,
+            String description,
+            String location,
+            RequestType type,
+            String status,
+            LocalDate creationDate,
+            List<String> history) {
+
+        this.code = code;
+        this.userId = userId;
+        setTitle(title);
+        this.description = description;
+        this.location = location;
+        this.type = type;
+
+        this.status = status;
+        this.creationDate = creationDate;
+
+        this.history = new ArrayList<>(history);
     }
 
     public String getCode() {
@@ -67,13 +103,14 @@ public class MaintenanceRequest {
     }
 
     public List<String> getHistory() {
-        return history;
+        return new ArrayList<>(history);
     }
 
     public void setTitle(String title) {
         if (title == null || title.trim().isEmpty()) {
             throw new IllegalArgumentException("Title cannot be empty");
         }
+
         this.title = title;
     }
 
@@ -91,7 +128,25 @@ public class MaintenanceRequest {
 
     // Every status change is saved in the history
     public void setStatus(String newStatus) {
-        history.add(LocalDate.now() + ": " + status + " -> " + newStatus);
+
+        if (newStatus == null ||
+                !(newStatus.equals(PENDING)
+                || newStatus.equals(ASSIGNED)
+                || newStatus.equals(IN_PROGRESS)
+                || newStatus.equals(COMPLETED)
+                || newStatus.equals(CANCELED))) {
+
+            throw new IllegalArgumentException("Invalid request status");
+        }
+
+        if (newStatus.equals(this.status)) {
+            return;
+        }
+
+        history.add(
+                LocalDate.now() + ": " + status + " -> " + newStatus
+        );
+
         this.status = newStatus;
     }
 }
