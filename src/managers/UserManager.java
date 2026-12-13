@@ -1,21 +1,131 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package managers;
 
-/**
- *
- * @author IT
- */
-
 import java.util.ArrayList;
+import java.util.Base64;
+import java.nio.charset.StandardCharsets;
 
 import models.User;
+import models.Admin;
+import models.Employee;
+import models.Technician;
+import models.Supervisor;
+import utils.FileManager;
 
 public class UserManager {
 
     private ArrayList<User> users = new ArrayList<>();
+
+    private final String FILE_NAME = "data/users.txt";
+
+    public UserManager() {
+        loadUsers();
+    }
+
+    // Encode text safely
+    private String encode(String value) {
+        return Base64.getEncoder().encodeToString(
+                value.getBytes(StandardCharsets.UTF_8)
+        );
+    }
+
+    // Decode text
+    private String decode(String value) {
+        return new String(
+                Base64.getDecoder().decode(value),
+                StandardCharsets.UTF_8
+        );
+    }
+
+    // Save all users
+    private void saveUsers() {
+
+        ArrayList<String> lines = new ArrayList<>();
+
+        for (User user : users) {
+
+            String type = user.getClass().getSimpleName();
+
+            String line = type + "|"
+                    + user.getUserId() + "|"
+                    + encode(user.getName()) + "|"
+                    + encode(user.getEmail()) + "|"
+                    + encode(user.getPassword()) + "|"
+                    + encode(user.getPhone());
+
+            lines.add(line);
+        }
+
+        FileManager.saveList(FILE_NAME, lines);
+    }
+
+    // Load users when application starts
+    private void loadUsers() {
+
+        users.clear();
+
+        ArrayList<String> lines =
+                new ArrayList<>(FileManager.loadList(FILE_NAME));
+
+        for (String line : lines) {
+
+            try {
+
+                String[] data = line.split("\\|", -1);
+
+                if (data.length != 6) {
+                    continue;
+                }
+
+                String type = data[0];
+                int id = Integer.parseInt(data[1]);
+
+                String name = decode(data[2]);
+                String email = decode(data[3]);
+                String password = decode(data[4]);
+                String phone = decode(data[5]);
+
+                User user = null;
+
+                switch (type) {
+
+                    case "Admin":
+                        user = new Admin(
+                                id, name, email, password, phone
+                        );
+                        break;
+
+                    case "Employee":
+                        user = new Employee(
+                                id, name, email, password, phone
+                        );
+                        break;
+
+                    case "Technician":
+                        user = new Technician(
+                                id, name, email, password, phone
+                        );
+                        break;
+
+                    case "Supervisor":
+                        user = new Supervisor(
+                                id, name, email, password, phone
+                        );
+                        break;
+                }
+
+                if (user != null && searchUser(id) == null) {
+                    users.add(user);
+                }
+
+            } catch (Exception e) {
+                System.out.println(
+                        "Could not load a user record: " + e.getMessage()
+                );
+            }
+        }
+
+        System.out.println("Users loaded: " + users.size());
+    }
 
     // Add User
     public boolean addUser(User user) {
@@ -31,6 +141,8 @@ public class UserManager {
         }
 
         users.add(user);
+        saveUsers();
+
         System.out.println("User added successfully!");
         return true;
     }
@@ -68,6 +180,8 @@ public class UserManager {
 
         if (user != null) {
             users.remove(user);
+            saveUsers();
+
             System.out.println("User removed successfully!");
             return true;
         }
@@ -77,8 +191,12 @@ public class UserManager {
     }
 
     // Update User (Admin)
-    public boolean updateUser(int userId, String newName,
-            String newEmail, String newPhone) {
+    public boolean updateUser(
+            int userId,
+            String newName,
+            String newEmail,
+            String newPhone
+    ) {
 
         User user = searchUser(userId);
 
@@ -87,6 +205,8 @@ public class UserManager {
             user.setName(newName);
             user.setEmail(newEmail);
             user.setPhone(newPhone);
+
+            saveUsers();
 
             System.out.println("User updated successfully!");
             return true;
@@ -97,8 +217,12 @@ public class UserManager {
     }
 
     // Update My Profile
-    public boolean updateMyProfile(AuthenticationManager authManager,
-            String newName, String newEmail, String newPhone) {
+    public boolean updateMyProfile(
+            AuthenticationManager authManager,
+            String newName,
+            String newEmail,
+            String newPhone
+    ) {
 
         if (authManager == null) {
             System.out.println("Authentication manager is missing!");
@@ -116,6 +240,8 @@ public class UserManager {
         currentUser.setEmail(newEmail);
         currentUser.setPhone(newPhone);
 
+        saveUsers();
+
         System.out.println("Profile updated successfully!");
         return true;
     }
@@ -124,5 +250,4 @@ public class UserManager {
     public ArrayList<User> getAllUsers() {
         return new ArrayList<>(users);
     }
-
 }
