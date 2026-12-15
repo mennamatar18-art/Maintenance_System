@@ -49,7 +49,7 @@ public class ReportGUI extends JFrame {
         this.manager = manager;
         fillCombos();
         buildLayout();
-        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         setSize(900, 600);
         setLocationRelativeTo(null);
     }
