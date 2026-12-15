@@ -37,3 +37,7 @@ System Admin (Admin) logged in.
 System Admin logged out.
 System Admin (Admin) logged in.
 System Admin logged out.
+System Admin (Admin) logged in.
+System Admin logged out.
+Sara Supervisor (Supervisor) logged in.
+Sara Supervisor logged out.
