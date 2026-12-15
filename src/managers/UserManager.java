@@ -1,3 +1,4 @@
+
 package managers;
 
 import java.util.ArrayList;
@@ -23,6 +24,10 @@ public class UserManager {
 
     // Encode text safely
     private String encode(String value) {
+        if (value == null) {
+            value = "";
+        }
+
         return Base64.getEncoder().encodeToString(
                 value.getBytes(StandardCharsets.UTF_8)
         );
@@ -36,7 +41,7 @@ public class UserManager {
         );
     }
 
-    // Save all users
+    // Save all users using FileManager
     private void saveUsers() {
 
         ArrayList<String> lines = new ArrayList<>();
@@ -56,6 +61,8 @@ public class UserManager {
         }
 
         FileManager.saveList(FILE_NAME, lines);
+
+        System.out.println("Users saved: " + users.size());
     }
 
     // Load users when application starts
@@ -200,20 +207,20 @@ public class UserManager {
 
         User user = searchUser(userId);
 
-        if (user != null) {
-
-            user.setName(newName);
-            user.setEmail(newEmail);
-            user.setPhone(newPhone);
-
-            saveUsers();
-
-            System.out.println("User updated successfully!");
-            return true;
+        if (user == null) {
+            System.out.println("Invalid user!");
+            return false;
         }
 
-        System.out.println("Invalid user!");
-        return false;
+        user.setName(newName);
+        user.setEmail(newEmail);
+        user.setPhone(newPhone);
+
+        // Save updated data in users.txt
+        saveUsers();
+
+        System.out.println("User updated and saved successfully!");
+        return true;
     }
 
     // Update My Profile
@@ -240,9 +247,10 @@ public class UserManager {
         currentUser.setEmail(newEmail);
         currentUser.setPhone(newPhone);
 
+        // Save updated profile in users.txt
         saveUsers();
 
-        System.out.println("Profile updated successfully!");
+        System.out.println("Profile updated and saved successfully!");
         return true;
     }
 
