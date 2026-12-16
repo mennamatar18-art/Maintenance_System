@@ -159,7 +159,7 @@ public class ReportManager {
         if(p==TaskPhase.COMPLETED)return "Completed";
         return "Canceled";
     }
-}
+
 
     private static String csv(String value) {
         return "\"" + value.replace("\"", "\"\"") + "\"";
