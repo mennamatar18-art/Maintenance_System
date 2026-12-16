@@ -1,247 +1,99 @@
 package gui;
-import javax.swing.BorderFactory;
-import javax.swing.JButton;
-import javax.swing.JComboBox;
-import javax.swing.JFileChooser;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTable;
-import javax.swing.JTextArea;
-import javax.swing.JTextField;
-import javax.swing.SwingUtilities;
+
+import managers.ReportManager;
+import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
-import java.awt.BorderLayout;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.GridLayout;
-import java.io.IOException;
+import java.awt.*;
+import java.io.File;
 import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
 import java.util.List;
-import java.util.TreeSet;
 
-/** Reporting window. Run this class to start the Reporting Module on its own. */
-public class ReportGUI extends JFrame {
-    private static final String ALL = "All";
-
+/** Reports screen embedded in MainWindow. */
+public class ReportGUI extends JPanel {
     private final ReportManager manager;
-    private final JComboBox<String> reportCombo = new JComboBox<>();
-    private final JTextField fromField = new JTextField(8);
-    private final JTextField toField = new JTextField(8);
-    private final JComboBox<String> typeCombo = new JComboBox<>();
-    private final JComboBox<String> statusCombo = new JComboBox<>();
-    private final JComboBox<String> technicianCombo = new JComboBox<>();
-    private final DefaultTableModel tableModel = new DefaultTableModel() {
-        @Override
-        public boolean isCellEditable(int row, int column) {
-            return false;
-        }
+    private final JComboBox<String> reportBox = new JComboBox<>();
+    private final JTextField fromField = new JTextField(10), toField = new JTextField(10);
+    private final JComboBox<String> typeBox = new JComboBox<>(), statusBox = new JComboBox<>(), techBox = new JComboBox<>();
+    private final DefaultTableModel model = new DefaultTableModel(){
+        public boolean isCellEditable(int r,int c){return false;}
     };
-    private final JTextArea statsArea = new JTextArea(5, 40);
-    private final JLabel infoLabel = new JLabel(" ");
-    private String lastGenerated = null;
+    private final JTable table = new JTable(model);
+    private final JTextArea stats = new JTextArea(5,30);
 
     public ReportGUI(ReportManager manager) {
-        super("Reporting Module - Maintenance and Service Request System");
-        this.manager = manager;
-        fillCombos();
-        buildLayout();
-        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
-        setSize(900, 600);
-        setLocationRelativeTo(null);
+        this.manager=manager;
+        setLayout(new BorderLayout(10,10));
+        setBackground(new Color(241,245,249));
+        build();
     }
 
-    private void fillCombos() {
-        for (String name : manager.getAvailableReports()) {
-            reportCombo.addItem(name);
-        }
-
-        typeCombo.addItem(ALL);
-        TreeSet<String> types = new TreeSet<>();
-        for (Request r : manager.getDataStore().getRequests()) {
-            types.add(r.getType());
-        }
-        for (String t : types) {
-            typeCombo.addItem(t);
-        }
-
-        statusCombo.addItem(ALL);
-        for (String s : Status.ALL) {
-            statusCombo.addItem(s);
-        }
-
-        technicianCombo.addItem(ALL);
-        TreeSet<String> technicians = new TreeSet<>();
-        for (Task t : manager.getDataStore().getTasks()) {
-            technicians.add(t.getTechnician());
-        }
-        for (String t : technicians) {
-            technicianCombo.addItem(t);
-        }
-    }
-
-    private void buildLayout() {
-        fromField.setToolTipText("yyyy-MM-dd");
-        toField.setToolTipText("yyyy-MM-dd");
-
-        JPanel row1 = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        row1.add(new JLabel("Logged in as: " + manager.getRole()));
-        row1.add(new JLabel("   Report:"));
-        row1.add(reportCombo);
-
-        JPanel row2 = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        row2.add(new JLabel("From (yyyy-MM-dd):"));
-        row2.add(fromField);
-        row2.add(new JLabel("To:"));
-        row2.add(toField);
-        row2.add(new JLabel("Type:"));
-        row2.add(typeCombo);
-        row2.add(new JLabel("Status:"));
-        row2.add(statusCombo);
-        row2.add(new JLabel("Technician:"));
-        row2.add(technicianCombo);
-
-        JPanel row3 = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        JButton generateButton = new JButton("Generate Report");
-        JButton clearButton = new JButton("Clear Filters");
-        JButton saveButton = new JButton("Save to File");
-        row3.add(generateButton);
-        row3.add(clearButton);
-        row3.add(saveButton);
-        row3.add(new JLabel("(Status filter works for the Request Report only)"));
-
-        JPanel top = new JPanel(new GridLayout(0, 1));
-        top.add(row1);
-        top.add(row2);
-        top.add(row3);
-
-        JTable table = new JTable(tableModel);
+    private void build() {
+        JPanel top=new JPanel(new GridLayout(0,1,6,6));
+        top.setBackground(Color.WHITE);
+        JLabel title=new JLabel("Reporting Module");
+        title.setFont(new Font("Arial",Font.BOLD,22));
+        title.setForeground(new Color(5,100,80));
+        top.add(title);
+        JPanel choose=new JPanel(new FlowLayout(FlowLayout.LEFT));
+        choose.add(new JLabel("Report:")); choose.add(reportBox);
+        choose.add(new JLabel("From yyyy-MM-dd:")); choose.add(fromField);
+        choose.add(new JLabel("To:")); choose.add(toField);
+        top.add(choose);
+        JPanel filters=new JPanel(new FlowLayout(FlowLayout.LEFT));
+        filters.add(new JLabel("Type:")); filters.add(typeBox);
+        filters.add(new JLabel("Status:")); filters.add(statusBox);
+        filters.add(new JLabel("Technician:")); filters.add(techBox);
+        JButton generate=new JButton("Generate Report");
+        JButton clear=new JButton("Clear Filters");
+        JButton export=new JButton("Export CSV");
+        filters.add(generate); filters.add(clear); filters.add(export);
+        top.add(filters);
+        add(top,BorderLayout.NORTH);
         table.setFillsViewportHeight(true);
+        add(new JScrollPane(table),BorderLayout.CENTER);
+        stats.setEditable(false);
+        stats.setLineWrap(true);
+        stats.setBorder(BorderFactory.createTitledBorder("Statistics"));
+        add(new JScrollPane(stats),BorderLayout.SOUTH);
 
-        statsArea.setEditable(false);
-        JScrollPane statsScroll = new JScrollPane(statsArea);
-        statsScroll.setBorder(BorderFactory.createTitledBorder("Statistics"));
-        statsScroll.setPreferredSize(new Dimension(100, 130));
-
-        JPanel bottom = new JPanel(new BorderLayout());
-        bottom.add(infoLabel, BorderLayout.NORTH);
-        bottom.add(statsScroll, BorderLayout.CENTER);
-
-        add(top, BorderLayout.NORTH);
-        add(new JScrollPane(table), BorderLayout.CENTER);
-        add(bottom, BorderLayout.SOUTH);
-
-        generateButton.addActionListener(e -> generate());
-        clearButton.addActionListener(e -> clearFilters());
-        saveButton.addActionListener(e -> save());
+        fill(typeBox,manager.getTypes());
+        fill(statusBox,manager.getStatuses());
+        fill(techBox,manager.getTechnicians());
+        for(String r:manager.getAvailableReports()) reportBox.addItem(r);
+        generate.addActionListener(e->generate());
+        clear.addActionListener(e->{fromField.setText("");toField.setText("");typeBox.setSelectedIndex(0);statusBox.setSelectedIndex(0);techBox.setSelectedIndex(0);generate();});
+        export.addActionListener(e->export());
+        if(reportBox.getItemCount()>0) generate();
     }
-
-    /** Reads the filter fields. Returns null (after showing a message) if a date is invalid. */
-    private ReportFilter buildFilter() {
-        ReportFilter filter = new ReportFilter();
-        try {
-            String from = fromField.getText().trim();
-            String to = toField.getText().trim();
-            if (!from.isEmpty()) {
-                filter.setFromDate(LocalDate.parse(from));
-            }
-            if (!to.isEmpty()) {
-                filter.setToDate(LocalDate.parse(to));
-            }
-        } catch (DateTimeParseException ex) {
-            JOptionPane.showMessageDialog(this, "Please enter dates as yyyy-MM-dd (example: 2026-11-30).",
-                    "Invalid date", JOptionPane.WARNING_MESSAGE);
-            return null;
-        }
-        if (filter.getFromDate() != null && filter.getToDate() != null
-                && filter.getFromDate().isAfter(filter.getToDate())) {
-            JOptionPane.showMessageDialog(this, "The 'From' date must be before the 'To' date.",
-                    "Invalid date range", JOptionPane.WARNING_MESSAGE);
-            return null;
-        }
-        filter.setType(valueOf(typeCombo));
-        filter.setStatus(valueOf(statusCombo));
-        filter.setTechnician(valueOf(technicianCombo));
-        return filter;
+    private void fill(JComboBox<String> box,List<String> values){box.addItem("All");for(String v:values)box.addItem(v);}
+    private void generate(){
+        try{
+            LocalDate from=parse(fromField.getText()),to=parse(toField.getText());
+            if(from!=null&&to!=null&&from.isAfter(to))throw new IllegalArgumentException("From date must be before To date.");
+            String report=(String)reportBox.getSelectedItem();
+            if(report==null)return;
+            List<String[]> rows=manager.generate(report,from,to,(String)typeBox.getSelectedItem(),
+                    (String)statusBox.getSelectedItem(),(String)techBox.getSelectedItem());
+            model.setDataVector(rows.toArray(new Object[0][]),manager.getColumns(report));
+            stats.setText(manager.statistics(report,rows));
+        }catch(Exception ex){JOptionPane.showMessageDialog(this,ex.getMessage(),"Report Error",JOptionPane.ERROR_MESSAGE);}
     }
-
-    private static String valueOf(JComboBox<String> combo) {
-        String value = (String) combo.getSelectedItem();
-        return (value == null || value.equals(ALL)) ? null : value;
+    private LocalDate parse(String value){
+        String v=value.trim(); if(v.isEmpty())return null;
+        return LocalDate.parse(v);
     }
-
-    private void generate() {
-        String name = (String) reportCombo.getSelectedItem();
-        if (name == null) {
-            JOptionPane.showMessageDialog(this, "No reports are available for your role.");
-            return;
-        }
-        ReportFilter filter = buildFilter();
-        if (filter == null) {
-            return;
-        }
-        try {
-            List<String[]> rows = manager.filterReport(name, filter);
-            tableModel.setColumnIdentifiers(manager.getColumns(name));
-            tableModel.setRowCount(0);
-            for (String[] row : rows) {
-                tableModel.addRow(row);
-            }
-            statsArea.setText(manager.calculateStatistics(name));
-            infoLabel.setText("  " + name + ": " + rows.size() + " row(s)");
-            lastGenerated = name;
-        } catch (SecurityException ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "Access denied", JOptionPane.ERROR_MESSAGE);
-        }
+    private void export(){
+        if(model.getRowCount()==0){JOptionPane.showMessageDialog(this,"Generate a report first.");return;}
+        JFileChooser chooser=new JFileChooser();
+        chooser.setSelectedFile(new File("report.csv"));
+        if(chooser.showSaveDialog(this)!=JFileChooser.APPROVE_OPTION)return;
+        try(java.io.PrintWriter out=new java.io.PrintWriter(chooser.getSelectedFile(),"UTF-8")){
+            for(int c=0;c<model.getColumnCount();c++){if(c>0)out.print(",");out.print(csv(model.getColumnName(c)));}out.println();
+            for(int r=0;r<model.getRowCount();r++){for(int c=0;c<model.getColumnCount();c++){if(c>0)out.print(",");out.print(csv(String.valueOf(model.getValueAt(r,c))));}out.println();}
+            JOptionPane.showMessageDialog(this,"Report exported successfully.");
+        }catch(Exception ex){JOptionPane.showMessageDialog(this,ex.getMessage(),"Export Error",JOptionPane.ERROR_MESSAGE);}
     }
-
-    private void clearFilters() {
-        fromField.setText("");
-        toField.setText("");
-        typeCombo.setSelectedIndex(0);
-        statusCombo.setSelectedIndex(0);
-        technicianCombo.setSelectedIndex(0);
-    }
-
-    private void save() {
-        if (lastGenerated == null) {
-            JOptionPane.showMessageDialog(this, "Please generate a report first.");
-            return;
-        }
-        JFileChooser chooser = new JFileChooser();
-        chooser.setSelectedFile(new java.io.File(lastGenerated.replace(" ", "_") + ".csv"));
-        if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {
-            return;
-        }
-        try {
-            manager.saveToFile(lastGenerated, chooser.getSelectedFile().getPath());
-            JOptionPane.showMessageDialog(this, "Report saved successfully.");
-        } catch (IOException ex) {
-            JOptionPane.showMessageDialog(this, "Could not save the file: " + ex.getMessage(),
-                    "Error", JOptionPane.ERROR_MESSAGE);
-        }
-    }
-
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> {
-            // In the full system the role comes from the Login module. Here we just ask for it.
-            String[] roles = {"Admin", "Supervisor"};
-            String role = (String) JOptionPane.showInputDialog(null, "Login as:", "Select Role",
-                    JOptionPane.QUESTION_MESSAGE, null, roles, roles[0]);
-            if (role == null) {
-                return;
-            }
-            try {
-                DataStore data = new DataStore();
-                data.load("data");
-                new ReportGUI(new ReportManager(data, role)).setVisible(true);
-            } catch (IOException e) {
-                JOptionPane.showMessageDialog(null, "Could not load the data files from the 'data' folder:\n"
-                        + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
-            }
-        });
-    }
+    private String csv(String s){return "\""+s.replace("\"","\"\"")+"\"";}
 }
+
+
