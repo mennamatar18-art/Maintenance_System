@@ -42,7 +42,7 @@ public class WorkLog {
             String description,
             LocalDate workDate) {
 
-        this(workLogID, assignmentID, technicianID,
+        this(workLogID, assignmentID, technicianID, //Constructor Chaining 
             timeSpent, description);
 
         this.workDate = workDate;
@@ -75,13 +75,4 @@ public class WorkLog {
 
 //there is no setters cause the worklog represents an operation that already happened 
 
-    public void displayWorkLog() { //method to display all info about the worklog through console
-
-        System.out.println("Work Log ID: " + workLogID);
-        System.out.println("Assignment ID: " + assignmentID);
-        System.out.println("Technician ID: " + technicianID);
-        System.out.println("Time Spent: " + timeSpent + " hours");
-        System.out.println("Description: " + description);
-        System.out.println("Work Date: " + workDate);
-    }
 }

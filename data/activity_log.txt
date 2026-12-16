@@ -41,3 +41,17 @@ System Admin (Admin) logged in.
 System Admin logged out.
 Sara Supervisor (Supervisor) logged in.
 Sara Supervisor logged out.
+Sara Supervisor (Supervisor) logged in.
+System Admin (Admin) logged in.
+System Admin (Admin) logged in.
+System Admin logged out.
+Ahmed Employee (Employee) logged in.
+Ahmed Employee logged out.
+Ahmed Employee (Employee) logged in.
+Ahmed Employee logged out.
+Sara Supervisor (Supervisor) logged in.
+Sara Supervisor logged out.
+Omar Tech (Technician) logged in.
+Omar Tech logged out.
+Sara Supervisor (Supervisor) logged in.
+Sara Supervisor logged out.

@@ -78,14 +78,4 @@ public class TaskAssignment {
     this.supervisorID = supervisorID;
     }
 
-
-    public void displayAssignment() { //method to display all info about the assignment through console
-
-        System.out.println("Assignment ID: " + assignmentID);
-        System.out.println("Request ID: " + requestID);
-        System.out.println("Technician ID: " + technicianID);
-        System.out.println("Supervisor ID: " + supervisorID);
-        System.out.println("Assignment Date: " + assignmentDate);
-        System.out.println("Task Phase: " + taskPhase);
-    }
 }
