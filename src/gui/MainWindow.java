@@ -186,10 +186,9 @@ public class MainWindow extends JFrame {
         );
 
         contentPanel.add(
-                createPlaceholder(
-                        "Reporting Module (Request, Technician, Workload, Completion Time)",
-                        new Color(5, 150, 105)
-                ),
+                new ReportGUI(new managers.ReportManager(
+                        requestManager, taskManager, userManager, role
+                )),
                 "REPORTS"
         );
 
@@ -554,3 +553,4 @@ public class MainWindow extends JFrame {
         return wrapper;
     }
 }
+
